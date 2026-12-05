@@ -1,0 +1,9 @@
+# Only overrides; everything else comes from default.yaml
+max_steps: 300
+threats:
+  rate_per_step: 0.02
+  warning_time_s: 15
+  attack_fraction: 0.5
+  meteoroid_fraction: 0.0
+  debris_speed_kms: [7, 8]
+  shower_prob: 0.0

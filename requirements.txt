@@ -1,0 +1,4 @@
+gymnasium==0.29.1  # newer releases break on Python 3.10.0
+numpy
+pygame
+pyyaml
