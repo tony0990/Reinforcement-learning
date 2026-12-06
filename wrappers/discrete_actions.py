@@ -16,8 +16,9 @@ STRENGTHS = [0.25, 0.5, 1.0]   # fraction of max_dv_per_step: low, medium, high
  
  
 class DiscreteActions(gym.ActionWrapper):
-    def __init__(self, env, strengths=STRENGTHS, directions=DIRECTIONS):
+    def __init__(self, env, strengths=STRENGTHS, directions=DIRECTIONS, auto_pulse_every=0):
         super().__init__(env)
+        self.auto_pulse_every, self._n = auto_pulse_every, 0   # >0: also pulse every N steps
         self.table = [np.array([0, 0, 0, -1.0], dtype=np.float32)]            # coast
         for s in strengths:
             for d in directions:
@@ -25,6 +26,14 @@ class DiscreteActions(gym.ActionWrapper):
         self.table.append(np.array([0, 0, 0, 1.0], dtype=np.float32))         # pulse
         self.action_space = spaces.Discrete(len(self.table))
  
+    def reset(self, **kw):
+        self._n = 0
+        return super().reset(**kw)
+ 
     def action(self, act):
-        return self.table[int(act)].copy()
+        a = self.table[int(act)].copy()
+        self._n += 1
+        if self.auto_pulse_every and self._n % self.auto_pulse_every == 0:
+            a[3] = 1.0
+        return a
  
