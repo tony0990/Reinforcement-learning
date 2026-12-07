@@ -1,0 +1,84 @@
+{
+  "env": "orbit_mock (STAND-IN, not Member 1's OrbitEnv)",
+  "mock_config": {
+    "dt": 5.0,
+    "max_steps": 200,
+    "spawn_rate": 0.1,
+    "speed_range": [
+      7000.0,
+      15000.0
+    ],
+    "lead_time_range": [
+      120.0,
+      300.0
+    ],
+    "impact_radius": 150.0,
+    "hard_body_radius": 15.0,
+    "dv_max": 0.5,
+    "mass_dry": 500.0,
+    "fuel_mass0": 50.0,
+    "isp": 220.0,
+    "sensor_r50": 1200000.0,
+    "sigma_pos": 15.0,
+    "sigma_vel": 0.3,
+    "pulse_energy": 1.0,
+    "n_slots": 6,
+    "truth_horizon": 400.0,
+    "slot_limit": 1000.0
+  },
+  "reward": {
+    "w_survival": 0.05,
+    "w_terminal_survival": 10.0,
+    "w_collision": 100.0,
+    "w_early_termination": 100.0,
+    "w_fuel": 0.2,
+    "dv_ref": 0.1,
+    "w_maneuver": 0.02,
+    "dv_eps": 0.0001,
+    "w_close": 0.5,
+    "d_hard": 15.0,
+    "d_safe": 150.0,
+    "close_exponent": 2.0,
+    "w_station": 0.3,
+    "station_sigma": 100.0,
+    "station_gate": true,
+    "w_pulse": 0.02,
+    "default_pulse_energy": 1.0,
+    "reward_clip": 1000.0,
+    "pos_key": "pos",
+    "min_miss_key": "min_miss",
+    "dv_key": "dv",
+    "collision_key": "collision",
+    "pulses_key": "pulses",
+    "pulse_energy_key": "pulse_energy",
+    "terminated_key": "terminated",
+    "truncated_key": "truncated"
+  },
+  "unnecessary_criterion": {
+    "dv_eps": 0.001,
+    "risk_miss": 100.0,
+    "key": "truth_min_miss_coast"
+  },
+  "test_seeds": [
+    100000,
+    100199
+  ],
+  "n_episodes": 200,
+  "agents": [
+    "random",
+    "never_manoeuvre",
+    "rule_based_industry",
+    "rule_based_conservative",
+    "ppo",
+    "recurrent_ppo",
+    "sac",
+    "dqn",
+    "es_policy_standin"
+  ],
+  "checkpoints": {
+    "ppo": "",
+    "recurrent_ppo": "",
+    "sac": "",
+    "dqn": ""
+  }
+}
