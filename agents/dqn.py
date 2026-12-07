@@ -37,14 +37,15 @@ def evaluate(model, config="configs/easy.yaml", episodes=5, seed=100):
     returns = []
     for ep in range(episodes):
         obs, _ = env.reset(seed=seed + ep)
-        done, total = False, 0.0
+        done, total, dv_total = False, 0.0, 0.0
         while not done:
             action, _ = model.predict(obs, deterministic=True)
             obs, r, term, trunc, info = env.step(action)
             total += r
+            dv_total += info['dv']   # info['dv'] is the burn of ONE step, so add them up
             done = term or trunc
         returns.append(total)
-        print(f"episode {ep}: return {total:.2f}, dv {info['dv']:.2f}, pulses {info['pulses']}, collision {info['collision']}")
+        print(f"episode {ep}: return {total:.2f}, total dv {dv_total:.1f} m/s, fuel left {info['fuel_left']:.2f} kg, pulses {info['pulses']}, collision {info['collision']}")
     return returns
  
  
@@ -57,3 +58,4 @@ if __name__ == "__main__":
     model = train(args.config, args.steps, seed=args.seed)
     evaluate(model, args.config)
  
+
