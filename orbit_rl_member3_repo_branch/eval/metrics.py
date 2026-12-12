@@ -68,6 +68,9 @@ class EpisodeRecord:
     miss_distances: List[float] = field(default_factory=list)
     ret: float = float("nan")
     components: Dict[str, float] = field(default_factory=dict)
+    sensor_energy_j: float = 0.0
+    shield_interventions: int = 0
+    collision_tracking_status: str = "none"
 
     def row(self) -> Dict[str, Any]:
         d = asdict(self)
@@ -154,7 +157,7 @@ def aggregate(records: Sequence[EpisodeRecord], n_boot: int = 2000) -> Dict[str,
     d = _describe(dv)
     out["total_dv"] = dict(total=float(dv.sum()), per_episode=d, ci95_mean=bootstrap_ci(dv, np.mean, n_boot))
     out["miss_distance"] = dict(**_describe(miss), n_threats_resolved=int(miss.size),
-                                fraction_below_hard_body=float(np.mean(miss < 15.0)) if miss.size else float("nan"))
+                                fraction_below_15m=float(np.mean(miss < 15.0)) if miss.size else float("nan"))
     ku = int(unn.sum()); km = int(man.sum())
     out["unnecessary_maneuver_rate"] = dict(value=_safe_ratio(ku, km), ci95=wilson_interval(ku, km),
                                             unnecessary=ku, maneuvers=km)
@@ -163,4 +166,9 @@ def aggregate(records: Sequence[EpisodeRecord], n_boot: int = 2000) -> Dict[str,
     out["reward_components_mean_per_episode"] = {c: float(np.mean([r.components.get(c, 0.0) for r in records])) for c in comps}
     rets = np.array([r.ret for r in records], float)
     out["return"] = _describe(rets)
+    out["sensor_energy_j"] = _describe([r.sensor_energy_j for r in records])
+    out["shield_interventions"] = _describe([r.shield_interventions for r in records])
+    out["episode_steps"] = _describe([r.steps for r in records])
+    out["collision_tracking_status"] = {key: sum(r.collision_tracking_status == key for r in records)
+                                         for key in ("untracked", "tracked", "unknown")}
     return out

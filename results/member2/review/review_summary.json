@@ -1,0 +1,83 @@
+{
+  "status": "ready_for_team_review",
+  "tests_passed": 128,
+  "expected_warnings": 5,
+  "source_sha256": {
+    "member2.py": "d147b9597c68c479999ec68a88933ab4667030e593b5f6648d675e4be88f5a1b",
+    "sensing/adaptive.py": "91ed606fad8533b7d908c6d7f560ab96fff39f498643eeca6dc98d5deebcb666",
+    "sensing/profiles.py": "4ad4ba45823900da6391415a6a0d0a99af4e684693c4af42bee0ea7627075a64",
+    "sensing/sensor.py": "94218f6727935b5b191859b8805cc8429bafbcec00cb98d5424d283ad64fec45",
+    "sensing/__init__.py": "b34e7d7a8e109777009ec0b4a207d84187a81e9516d4285a90c70218803b26bc",
+    "tracking/kalman.py": "f3570a1d202a9656f01528564de21d49804890f360986dbe383c44b8869984ac",
+    "tracking/__init__.py": "2ecda562c1b0537ffcd9349c58dd83dcfc1275b5fb2cb278d96139e544464eea",
+    "safety/collision.py": "aebaee47510fb9847720f50356e54a24cc2ec6a30ce0edac5577c23b4a9294cf",
+    "safety/efficient_shield.py": "b07b91095ed8d17c938e56cbbf302d4cbdfc525f4b9e49c3eae5496c29267461",
+    "safety/preventive.py": "4c1a718dc18dbdd9ecfaef1570f33ea8068b16adbf428b791208022b3b238022",
+    "safety/shield.py": "d025ebe54a93dc7f293b21468753bf2a813eef6d9671c4a6f58def0528680067",
+    "safety/slot_control.py": "3d7a44b809e291455c4ac2a415fe8f7dfe697f0626affb4ff6ddac6806dcd740",
+    "safety/__init__.py": "be4874b6f264e2a56945402932b1925e02b6070e68cc214c5405ae12ed0da9f5",
+    "validation/audit_logic.py": "61777d90ee0fe6d67d0463512732569fea5a718d52e86d2bb437740f1a89cbdf",
+    "validation/improve_member2.py": "f4526a4a6d06bbeaba0fd699b076312a4c7c38172a2d27464ddd5cf1d0928d03",
+    "validation/member1_member2.py": "d1330bf5af687f10c79194c12f1b7d4ba9747538bf0fc45f1466d6a520276d87",
+    "validation/member2.py": "e072c979d818c7320eae657492a1d32c177e6f603d250f0c071fdfa0e77b87d6",
+    "validation/optimize_reward.py": "8ce58e15124d63ce5d24f85d8c17ec4921d86d3af9defddfba9568c744d5f13b",
+    "validation/record_member2.py": "d61cbd7d6baf2b82e0d06bd317d6e45ceac2a92ae13be12bf1e9105a2e48d49e",
+    "validation/study_plots.py": "6f86b7fb0f426bdc21d629208237f2d0d522c215e183ea779730d74cc425318f",
+    "validation/__init__.py": "699cd658dbd47fdea5c857e5b0f07894cf3e8b81d0892412c3f1b19622993817"
+  },
+  "module_validation": {
+    "seed": 42,
+    "shield_seed": 3,
+    "pulse_interval_s": 3,
+    "tracking_raw_rmse_m": 8.132254963039188,
+    "tracking_filtered_rmse_m": 1.4039935750517503,
+    "scenarios": {
+      "shield_off": {
+        "collision": true,
+        "minimum_swept_miss_m": 0.0,
+        "interventions": 0,
+        "total_dv_mps": 0.0,
+        "sensor_energy_j": 100.0
+      },
+      "shield_on": {
+        "collision": false,
+        "minimum_swept_miss_m": 6.3447228958198165,
+        "interventions": 1,
+        "total_dv_mps": 0.7071067811865476,
+        "sensor_energy_j": 120.0
+      }
+    },
+    "scope": "Synthetic module validation only; not an all-agent benchmark"
+  },
+  "probability_validation": {
+    "n": 300000,
+    "calculated": 0.16398923564970713,
+    "monte_carlo": 0.16478666666666666,
+    "standard_error": 0.0006773281360255544
+  },
+  "cw_validation": {
+    "linear_only_status": "safe",
+    "linear_only_action": [
+      0.0,
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "guarded_status": "overridden_safe",
+    "guarded_action": [
+      0.0,
+      0.0,
+      -0.5,
+      -1.0
+    ],
+    "guarded_actual_cw_miss_m": 6.446084571223341,
+    "linear_predicted_miss_m": 7.0,
+    "actual_cw_coasting_miss_m": 4.068541150177609,
+    "unmodified_coasting_collision": true,
+    "guarded_nominal_collision": false,
+    "scope": "Counterexample to treating linear-model safe as a guarantee under CW dynamics"
+  },
+  "api_cases": 9,
+  "commit_created": false,
+  "pushed": false
+}

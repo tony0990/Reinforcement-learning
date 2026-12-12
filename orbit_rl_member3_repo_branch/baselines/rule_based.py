@@ -33,6 +33,14 @@ class Track:
     rel_pos: np.ndarray        # threat - satellite [m]
     rel_vel: np.ndarray        # [m/s]
     sigma_pos: float = 0.0
+    cov: Optional[np.ndarray] = None  # Member 2's full relative state covariance
+
+
+def assess_track(predictor, track, dv=None):
+    velocity = track.rel_vel if dv is None else track.rel_vel - dv
+    if track.cov is not None:
+        return predictor.assess(track.rel_pos, velocity, track.sigma_pos, covariance=track.cov)
+    return predictor.assess(track.rel_pos, velocity, track.sigma_pos)
 
 
 @dataclass
@@ -81,7 +89,7 @@ class ManeuverSelector:
     def _max_pc(self, tracks: Sequence[Track], dv: np.ndarray) -> float:
         worst = 0.0
         for t in tracks:
-            a = self.predictor.assess(t.rel_pos, t.rel_vel - dv, t.sigma_pos)    # burn changes relative velocity by -dv
+            a = assess_track(self.predictor, t, dv)    # burn changes relative velocity by -dv
             if not a.is_valid():
                 return 1.0                                                        # invalid prediction -> assume worst
             if a.tca > 0:
@@ -128,11 +136,13 @@ class RuleBasedAgent:
                  dv_levels: Sequence[float] = (0.05, 0.1, 0.2, 0.5),
                  to_action: Optional[Callable[[Optional[np.ndarray], bool], np.ndarray]] = None,
                  station_keeping: bool = True, pos_deadband: float = 100.0, vel_deadband: float = 0.1,
-                 return_time: float = 300.0) -> None:
+                 return_time: float = 300.0,
+                 parse_with_info: Optional[Callable[[Any, Optional[dict]], ThreatPicture]] = None) -> None:
         self.policy = ThresholdPolicy(threshold)
         self.predictor = predictor or FallbackPredictor()
         self.selector = ManeuverSelector(self.predictor, [d for d in dv_levels if d <= dv_max], safety_margin)
         self.parse = parse
+        self.parse_with_info = parse_with_info
         self.dv_max = dv_max
         self.pulse_period = max(int(pulse_period), 1)
         self.station_keeping, self.pos_deadband, self.vel_deadband, self.return_time = (
@@ -157,13 +167,14 @@ class RuleBasedAgent:
         out: List[Optional[ThreatAssessment]] = []
         for t in picture.tracks:
             try:
-                out.append(self.predictor.assess(t.rel_pos, t.rel_vel, t.sigma_pos))
+                out.append(assess_track(self.predictor, t))
             except Exception:           # invalid/missing prediction data must never crash the agent
                 out.append(None)
         return out
 
     def act(self, obs: Any, info: Optional[dict] = None) -> np.ndarray:
-        picture = self.parse(obs) if self.parse else obs
+        picture = (self.parse_with_info(obs, info) if self.parse_with_info else
+                   self.parse(obs) if self.parse else obs)
         pulse = (self._k % self.pulse_period == 0)
         self._k += 1
         assessments = self.assess(picture)

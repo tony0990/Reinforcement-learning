@@ -1,0 +1,22 @@
+........................................................................ [ 59%]
+..................................................                       [100%]
+============================== warnings summary ===============================
+orbit_rl_member3_repo_branch/tests/member3/test_rewards.py::test_invalid_numbers_never_produce_nan[None]
+  D:\github\Reinforcement-learning\orbit_rl_member3_repo_branch\rewards\reward.py:104: RuntimeWarning: OrbitReward: optional field 'dv' missing; related term treated as 0
+    warnings.warn(f"OrbitReward: optional field '{m}' missing; related term treated as 0", RuntimeWarning)
+
+orbit_rl_member3_repo_branch/tests/member3/test_rewards.py::test_invalid_numbers_never_produce_nan[None]
+  D:\github\Reinforcement-learning\orbit_rl_member3_repo_branch\rewards\reward.py:104: RuntimeWarning: OrbitReward: optional field 'pulses' missing; related term treated as 0
+    warnings.warn(f"OrbitReward: optional field '{m}' missing; related term treated as 0", RuntimeWarning)
+
+orbit_rl_member3_repo_branch/tests/member3/test_rewards.py::test_invalid_numbers_never_produce_nan[None]
+  D:\github\Reinforcement-learning\orbit_rl_member3_repo_branch\rewards\reward.py:104: RuntimeWarning: OrbitReward: optional field 'min_miss' missing; related term treated as 0
+    warnings.warn(f"OrbitReward: optional field '{m}' missing; related term treated as 0", RuntimeWarning)
+
+orbit_rl_member3_repo_branch/tests/member3/test_rewards.py::test_invalid_numbers_never_produce_nan[None]
+orbit_rl_member3_repo_branch/tests/member3/test_rewards.py::test_invalid_numbers_never_produce_nan[x]
+  D:\github\Reinforcement-learning\orbit_rl_member3_repo_branch\rewards\reward.py:104: RuntimeWarning: OrbitReward: optional field 'pos' missing; related term treated as 0
+    warnings.warn(f"OrbitReward: optional field '{m}' missing; related term treated as 0", RuntimeWarning)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+122 passed, 5 warnings in 46.96s

@@ -54,6 +54,8 @@ class OrbitReward:
         except (TypeError, ValueError):
             missing.append(self.cfg.pos_key)
             return None
+        if self.cfg.pos_key == "sat" and arr.size == 6:
+            arr = arr[:3]  # OrbitEnv.sat includes velocity; station keeping uses position only.
         n = float(np.linalg.norm(arr))
         return n if math.isfinite(n) else None
 

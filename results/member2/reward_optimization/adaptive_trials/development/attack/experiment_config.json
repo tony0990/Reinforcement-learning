@@ -1,0 +1,95 @@
+{
+  "stage": "development",
+  "scenario": "attack",
+  "seeds": [
+    1200,
+    1201,
+    1202,
+    1203,
+    1204,
+    1205
+  ],
+  "profiles": {
+    "adaptive_80J": {
+      "energy": 10.0,
+      "period": 1,
+      "controller": "coast",
+      "adaptive_high": 80.0
+    },
+    "adaptive_slot_80J": {
+      "energy": 10.0,
+      "period": 1,
+      "controller": "slot",
+      "adaptive_high": 80.0
+    }
+  },
+  "reward": {
+    "w_survival": 0.05,
+    "w_terminal_survival": 10.0,
+    "w_collision": 100.0,
+    "w_early_termination": 0.0,
+    "w_fuel": 0.3,
+    "dv_ref": 1.0,
+    "w_maneuver": 0.02,
+    "dv_eps": 0.0001,
+    "w_close": 1.0,
+    "d_hard": 5.0,
+    "d_safe": 200.0,
+    "close_exponent": 2.0,
+    "w_station": 0.02,
+    "station_sigma": 1000.0,
+    "station_gate": true,
+    "w_pulse": 0.0005,
+    "default_pulse_energy": 10.0,
+    "reward_clip": 1000.0,
+    "pos_key": "sat",
+    "min_miss_key": "min_miss",
+    "dv_key": "dv",
+    "collision_key": "collision",
+    "pulses_key": "pulses",
+    "pulse_energy_key": "pulse_energy_j",
+    "time_key": "t",
+    "pulse_source": "action",
+    "horizon_t": 600.0,
+    "terminated_key": "terminated",
+    "truncated_key": "truncated"
+  },
+  "env": {
+    "dt": 1.0,
+    "max_steps": 600,
+    "altitude_km": 500,
+    "inclination_deg": 51.6,
+    "sat_radius_m": 5.0,
+    "dry_mass_kg": 100,
+    "fuel_kg": 10,
+    "isp_s": 220,
+    "max_dv_per_step": 1.0,
+    "sensor_range_m": 800000,
+    "threat_slots": 8,
+    "safety_ellipsoid_m": [
+      200,
+      1000,
+      200
+    ],
+    "threats": {
+      "rate_per_step": 0.08,
+      "warning_time_s": 10,
+      "attack_fraction": 0.6,
+      "attack_miss_m": 3,
+      "miss_sigma_m": 200,
+      "meteoroid_fraction": 0.8,
+      "debris_speed_kms": [
+        7,
+        15
+      ],
+      "meteoroid_speed_kms": [
+        11,
+        72
+      ],
+      "shower_prob": 0.4,
+      "shower_rate_mult": 6,
+      "shower_cone_deg": 5
+    }
+  },
+  "selection_objective": "Fixed undiscounted episode reward; inspect survival and duration"
+}

@@ -123,7 +123,10 @@ def load_reward_config(path: str | Path | None = None, overrides: Mapping[str, A
     d: Dict[str, Any] = {}
     if path is not None:
         import yaml
-        with open(path) as f:
+        source = Path(path)
+        if not source.is_absolute() and not source.exists():
+            source = Path(__file__).resolve().parents[1] / source
+        with open(source) as f:
             raw = yaml.safe_load(f) or {}
         d = dict(raw.get("reward", raw))
     if overrides:

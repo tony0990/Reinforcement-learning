@@ -1,0 +1,8 @@
+# Minimal Member 2 runtime and checks (does not install training libraries).
+gymnasium==0.29.1
+numpy
+pyyaml
+pygame
+pytest==8.3.5
+matplotlib
+pillow

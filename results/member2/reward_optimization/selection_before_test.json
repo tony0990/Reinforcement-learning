@@ -1,0 +1,71 @@
+{
+  "objective": "Mean undiscounted fixed Member 3 episode return, equal weight to default and attack",
+  "development_seeds": [
+    1200,
+    1201,
+    1202,
+    1203,
+    1204,
+    1205
+  ],
+  "scores": {
+    "baseline": -97.80017081391222,
+    "frequent_10J": -91.4311046810914,
+    "slot_10J": -89.49145880038307,
+    "balanced_80J": -96.66908538518746,
+    "slot_80J": -121.4680381949457,
+    "adaptive_80J": -78.13053494367159,
+    "adaptive_slot_80J": -91.33918525982953
+  },
+  "eligibility": "No lower development mean return, completion or duration in either scenario than baseline",
+  "eligible": [
+    "baseline",
+    "slot_10J",
+    "adaptive_80J"
+  ],
+  "selected_profile": "adaptive_80J",
+  "profile": {
+    "low_energy_j": 10,
+    "high_energy_j": 80,
+    "lookahead_s": 6,
+    "pulse_period": 1,
+    "controller": "coast with original shield"
+  },
+  "frozen_test_seeds": [
+    300000,
+    300001,
+    300002,
+    300003,
+    300004,
+    300005,
+    300006,
+    300007,
+    300008,
+    300009,
+    300010,
+    300011,
+    300012,
+    300013,
+    300014,
+    300015,
+    300016,
+    300017,
+    300018,
+    300019
+  ],
+  "test_profiles": [
+    "baseline",
+    "adaptive_80J"
+  ],
+  "reward_source_sha256": {
+    "orbit_rl_member3_repo_branch/rewards/config.py": "d09cce6aea778bf8c53c325443bf318e7eeff804b052179768b25e2400888364",
+    "orbit_rl_member3_repo_branch/rewards/reward.py": "c439f52a419b34d60b2c9d30e0434e4403692460042bb8e61c864a2e5871eb33",
+    "orbit_rl_member3_repo_branch/rewards/components.py": "47ae9fda098f4e4cf8f6bb5ae1c6b9ab79a96a1fc46b5ea975d1eccd80e7e16d"
+  },
+  "limitations": [
+    "High-energy capability is a simulation assumption",
+    "Only six development episodes per scenario",
+    "Motion-dependent threat targeting",
+    "Test results cannot be used to retune this frozen profile"
+  ]
+}

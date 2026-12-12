@@ -1,5 +1,7 @@
 # Member 3 — Reward, Rule-Based Baseline and Evaluation (technical report section)
 
+> Integration update, 12 December 2026: the current real-environment factory uses Member2Env, the real collision predictor and full tracker covariance. The older study descriptions and result tables below are historical and are not rerun results. Current evidence is in results/member2/submission_study/ and REPORT_member2.md. See docs/member2_member3_integration.md.
+
 > **Status:** sections 1-7 below report the first study on my mock environment. Section 8 reports the integration with Member 1's real `OrbitEnv`. Still pending: Member 2's collision-probability utility (baseline uses a stand-in Pc), tracker covariance, and Members 4/5's checkpoints.
 
 > **Scope warning.** All experimental numbers below come from the *mock* environment (`orbit_mock`) because the team

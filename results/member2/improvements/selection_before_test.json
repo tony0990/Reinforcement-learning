@@ -1,0 +1,9 @@
+{
+  "development_seeds": [1100, 1101, 1102, 1103, 1104, 1105],
+  "frozen_test_seeds": {"first": 200000, "last": 200019},
+  "test_profiles": ["baseline", "power_160J"],
+  "selected_profile": "power_160J",
+  "rationale": "Highest development survival in both scenarios: 6/6 default and 2/6 attack. Every-step sensing at 10 J gave 5/6 and 0/6. All preventive-control profiles failed all six attack episodes and spent substantially more delta-v.",
+  "interpretation": "This changes the simulated radar energy and resulting sensitivity, not only software. Pulse energy is 16 times baseline and scan frequency twice baseline, giving 32 times energy per unit simulated time. No hardware feasibility or real-world safety claim.",
+  "constraints": "Threat configuration, observation interface, physics, noise, shield, fuel and delta-v limits unchanged. Test results must not be used to retune this profile."
+}
