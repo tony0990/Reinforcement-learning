@@ -15,7 +15,7 @@ from wrappers.discrete_actions import DiscreteActions
 AUTO_PULSE = 5   # a pulse every 5 steps on top of the chosen action (0 = agent must choose pulses itself)
  
  
-def make_env(config, seed=0, auto_pulse=0):
+def make_env(config, seed=0, auto_pulse=AUTO_PULSE):
     env = Monitor(DiscreteActions(OrbitEnv(config), auto_pulse_every=auto_pulse))   # Monitor records the episode reward for logging
     env.reset(seed=seed)
     return env
@@ -57,5 +57,7 @@ if __name__ == "__main__":
     args = ap.parse_args()
     model = train(args.config, args.steps, seed=args.seed)
     evaluate(model, args.config)
+ 
+
  
 
