@@ -1,0 +1,113 @@
+{
+  "scope": "API integration smoke checks; not a survival-rate benchmark",
+  "cases": [
+    {
+      "config": "easy.yaml",
+      "seed": 0,
+      "steps": 60,
+      "collision": false,
+      "peak_tracks": 1,
+      "pulses": 30,
+      "sensor_energy_j": 300.0,
+      "total_dv_mps": 0.0,
+      "interventions": 0,
+      "api_checks": "passed"
+    },
+    {
+      "config": "easy.yaml",
+      "seed": 1,
+      "steps": 60,
+      "collision": false,
+      "peak_tracks": 1,
+      "pulses": 30,
+      "sensor_energy_j": 300.0,
+      "total_dv_mps": 1.4142135623730951,
+      "interventions": 1,
+      "api_checks": "passed"
+    },
+    {
+      "config": "easy.yaml",
+      "seed": 2,
+      "steps": 60,
+      "collision": false,
+      "peak_tracks": 0,
+      "pulses": 30,
+      "sensor_energy_j": 300.0,
+      "total_dv_mps": 0.0,
+      "interventions": 0,
+      "api_checks": "passed"
+    },
+    {
+      "config": "default.yaml",
+      "seed": 0,
+      "steps": 60,
+      "collision": false,
+      "peak_tracks": 2,
+      "pulses": 30,
+      "sensor_energy_j": 300.0,
+      "total_dv_mps": 0.0,
+      "interventions": 0,
+      "api_checks": "passed"
+    },
+    {
+      "config": "default.yaml",
+      "seed": 1,
+      "steps": 60,
+      "collision": false,
+      "peak_tracks": 1,
+      "pulses": 30,
+      "sensor_energy_j": 300.0,
+      "total_dv_mps": 0.0,
+      "interventions": 0,
+      "api_checks": "passed"
+    },
+    {
+      "config": "default.yaml",
+      "seed": 2,
+      "steps": 54,
+      "collision": true,
+      "peak_tracks": 3,
+      "pulses": 27,
+      "sensor_energy_j": 270.0,
+      "total_dv_mps": 7.635310011462055,
+      "interventions": 5,
+      "api_checks": "passed"
+    },
+    {
+      "config": "attack.yaml",
+      "seed": 0,
+      "steps": 19,
+      "collision": true,
+      "peak_tracks": 3,
+      "pulses": 10,
+      "sensor_energy_j": 100.0,
+      "total_dv_mps": 3.4641016151377544,
+      "interventions": 2,
+      "api_checks": "passed"
+    },
+    {
+      "config": "attack.yaml",
+      "seed": 1,
+      "steps": 60,
+      "collision": false,
+      "peak_tracks": 2,
+      "pulses": 30,
+      "sensor_energy_j": 300.0,
+      "total_dv_mps": 8.544228634059948,
+      "interventions": 8,
+      "api_checks": "passed"
+    },
+    {
+      "config": "attack.yaml",
+      "seed": 2,
+      "steps": 60,
+      "collision": false,
+      "peak_tracks": 5,
+      "pulses": 30,
+      "sensor_energy_j": 300.0,
+      "total_dv_mps": 30.791240045848234,
+      "interventions": 19,
+      "api_checks": "passed"
+    }
+  ]
+}

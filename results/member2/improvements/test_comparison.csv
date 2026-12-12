@@ -1,0 +1,5 @@
+agent,status,episodes,survival_rate_%,survival_ci95_%,collisions_per_1000_threats,coll_ci95,threats,total_dv_m/s,dv_per_ep_mean,dv_per_ep_std,miss_median_m,miss_p5_m,miss_p95_m,unnecessary_rate_%,maneuvers,pulses_total,pulses_per_ep,scenario,stage,energy_J_per_ep,duration_steps_mean,energy_J_per_simulated_s,peak_position_m
+baseline,ok,20,60.0,"[38.7, 78.1]",16.13,"[7.39, 29.2]",496,370.14,18.507,8.323,90.2,12.8,337.0,4.15,289,5002,250.1,default,test,2501.0,500.05,5.001499850014999,4777.9144266998555
+power_160J,ok,20,100.0,"[83.9, 100.0]",0.0,"[0, 0]",588,372.91,18.646,6.371,95.6,14.8,337.7,3.08,292,12000,600.0,default,test,96000.0,600.0,160.0,3900.300142618621
+baseline,ok,20,0.0,"[0.0, 16.1]",123.46,"[86.2, 211]",162,263.28,13.164,16.472,16.6,2.0,347.6,3.11,161,858,42.9,attack,test,429.0,85.2,5.035211267605634,2037.3943424438364
+power_160J,ok,20,75.0,"[53.1, 88.8]",3.97,"[1.13, 6.97]",1258,1730.82,86.541,45.21,26.5,12.2,300.1,1.77,1246,10567,528.35,attack,test,84536.0,528.35,160.0,12145.260685524505

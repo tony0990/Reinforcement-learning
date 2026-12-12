@@ -1,0 +1,24 @@
+{
+  "seed": 42,
+  "shield_seed": 3,
+  "pulse_interval_s": 3,
+  "tracking_raw_rmse_m": 8.132254963039188,
+  "tracking_filtered_rmse_m": 1.4039935750517503,
+  "scenarios": {
+    "shield_off": {
+      "collision": true,
+      "minimum_swept_miss_m": 0.0,
+      "interventions": 0,
+      "total_dv_mps": 0.0,
+      "sensor_energy_j": 100.0
+    },
+    "shield_on": {
+      "collision": false,
+      "minimum_swept_miss_m": 6.3447228958198165,
+      "interventions": 1,
+      "total_dv_mps": 0.7071067811865476,
+      "sensor_energy_j": 120.0
+    }
+  },
+  "scope": "Synthetic module validation only; not an all-agent benchmark"
+}
