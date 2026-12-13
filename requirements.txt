@@ -5,3 +5,4 @@ pyyaml
 stable-baselines3
 optuna
 pandas
+tensorboard

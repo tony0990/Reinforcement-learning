@@ -6,4 +6,4 @@ venv/
 *.gif
 .DS_Store
 models/
-*.zip
+*.ziptb/
