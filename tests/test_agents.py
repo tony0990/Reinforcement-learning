@@ -1,9 +1,8 @@
-"""Smoke tests for Member 5's agents (fast, a few seconds each).
+"""Smoke tests for Member 5's agents (a few seconds each).
 
 Run from the repo root:  python -m tests.test_agents
 """
 import os
-import tempfile
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 
@@ -13,7 +12,12 @@ from agents import dqn, sac
 from agents.common import make_orbit_env
 
 CONFIG = "configs/easy.yaml"
-STEPS = 1_200   # just above learning_starts (1000) so a few gradient updates really run
+STEPS = 5_200   # a little above learning_starts (5000) so a few gradient updates really run
+
+
+def _remove(path):
+    if os.path.exists(path):
+        os.remove(path)
 
 
 def test_make_orbit_env():
@@ -26,6 +30,17 @@ def test_make_orbit_env():
         assert key in info, key
 
 
+def test_features_and_gate_switches():
+    plain = make_orbit_env(CONFIG, features=False)
+    full = make_orbit_env(CONFIG, features=True)
+    gated = make_orbit_env(CONFIG, gate=True)
+    assert plain.observation_space.shape[0] < full.observation_space.shape[0]
+    assert gated.observation_space.shape == full.observation_space.shape
+    gated.reset(seed=0)
+    _, _, _, _, info = gated.step(np.array([1, 1, 1, -1], dtype=np.float32))
+    assert info["dv"] == 0.0      # no pulse yet, so no tracked threat, so no thrust
+
+
 def test_dqn_env_is_discrete():
     env = dqn.make_env(CONFIG)
     assert env.action_space.n == 20
@@ -35,23 +50,29 @@ def test_dqn_env_is_discrete():
 
 
 def test_dqn_trains_and_acts():
-    with tempfile.TemporaryDirectory() as d:
-        model = dqn.train(CONFIG, steps=STEPS, save=os.path.join(d, "dqn"))
-        env = dqn.make_env(CONFIG)
+    tag = "test_tmp_dqn"
+    model = dqn.train(CONFIG, steps=STEPS, tag=tag)
+    try:
+        env = dqn.make_env(CONFIG, gate=True)
         obs, _ = env.reset(seed=1)
         action, _ = model.predict(obs, deterministic=True)
         assert 0 <= int(action) < 20
-        assert os.path.exists(os.path.join(d, "dqn.zip"))
+        assert os.path.exists(f"models/{tag}.zip")
+    finally:
+        _remove(f"models/{tag}.zip")
 
 
 def test_sac_trains_and_acts():
-    with tempfile.TemporaryDirectory() as d:
-        model = sac.train(CONFIG, steps=STEPS, save=os.path.join(d, "sac"))
-        env = sac.make_env(CONFIG)
+    tag = "test_tmp_sac"
+    model = sac.train(CONFIG, steps=STEPS, tag=tag)
+    try:
+        env = sac.make_env(CONFIG, gate=True)
         obs, _ = env.reset(seed=1)
         action, _ = model.predict(obs, deterministic=True)
-        assert action.shape == (4,)
-        assert os.path.exists(os.path.join(d, "sac.zip"))
+        assert action.shape == env.action_space.shape
+        assert os.path.exists(f"models/{tag}.zip")
+    finally:
+        _remove(f"models/{tag}.zip")
 
 
 if __name__ == "__main__":

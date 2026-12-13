@@ -5,5 +5,5 @@ venv/
 *.mp4
 *.gif
 .DS_Store
-models/
-*.ziptb/
+*.zip
+tb/
