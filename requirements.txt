@@ -2,7 +2,17 @@ gymnasium==0.29.1  # newer releases break on Python 3.10.0
 numpy
 pygame
 pyyaml
-stable-baselines3
-optuna
-pandas
+
+# Member 4 (PPO / RecurrentPPO / curriculum). Versions checked together:
+# stable-baselines3 2.3.x needs gymnasium>=0.28.1,<0.30, which the pin above satisfies;
+# sb3-contrib 2.3.0 needs stable-baselines3>=2.3.0,<3.
+stable-baselines3==2.3.2
+sb3-contrib==2.3.0
+torch
 tensorboard
+matplotlib
+pandas
+
+# Member 3 tests and Member 5 sweep
+pytest
+optuna
