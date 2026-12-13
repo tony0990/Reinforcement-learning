@@ -2,6 +2,7 @@
  
 python -m agents.dqn --steps 20000 --tag smoke_dqn
 python -m agents.dqn --steps 300000 --tag dqn_feat
+python -m agents.dqn --steps 300000 --gate --tag dqn_gate     # burn gate: no thrust unless a tracked threat is dangerous
 """
 import argparse
 import os
@@ -19,8 +20,8 @@ AUTO_PULSE = 5
  
  
 def make_env(config, seed=0, auto_pulse=AUTO_PULSE, reward="default",
-             reward_scale=1.0, features=True):
-    env = make_orbit_env(config, reward, features=features)
+             reward_scale=1.0, features=True, gate=False):
+    env = make_orbit_env(config, reward, features=features, gate=gate)
     env = DiscreteActions(env, auto_pulse_every=auto_pulse)
     env = Monitor(env)
     if reward_scale != 1.0:
@@ -30,9 +31,9 @@ def make_env(config, seed=0, auto_pulse=AUTO_PULSE, reward="default",
  
  
 def train(config="configs/easy.yaml", steps=300_000, lr=1e-4, gamma=0.99, net=(128, 128),
-          seed=0, reward="default", features=True, tag="dqn"):
-    env = make_env(config, seed, reward=reward, reward_scale=0.1, features=features)
-    eval_env = make_env(config, 999, reward=reward, features=features)
+          seed=0, reward="default", features=True, tag="dqn", gate=False):
+    env = make_env(config, seed, reward=reward, reward_scale=0.1, features=features, gate=gate)
+    eval_env = make_env(config, 999, reward=reward, features=features, gate=gate)
     callbacks = CallbackList([
         EvalCallback(eval_env, best_model_save_path=f"models/{tag}_best",
                      eval_freq=10_000, n_eval_episodes=10, deterministic=True),
@@ -49,8 +50,8 @@ def train(config="configs/easy.yaml", steps=300_000, lr=1e-4, gamma=0.99, net=(1
  
  
 def evaluate(model, config="configs/easy.yaml", episodes=50, seed=100000,
-             reward="default", features=True):
-    env = make_env(config, seed, reward=reward, features=features)
+             reward="default", features=True, gate=False):
+    env = make_env(config, seed, reward=reward, features=features, gate=gate)
     cols = fuel_out = 0
     dvs, rets, lens, pulses = [], [], [], []
     for ep in range(episodes):
@@ -79,14 +80,15 @@ if __name__ == "__main__":
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--reward", choices=["default", "v1"], default="v1")
     ap.add_argument("--no-features", action="store_true")
+    ap.add_argument("--gate", action="store_true", help="burn gate: zero thrust unless a tracked threat is dangerous")
     ap.add_argument("--tag", default="dqn")
     a = ap.parse_args()
     feats = not a.no_features
-    model = train(a.config, a.steps, seed=a.seed, reward=a.reward, features=feats, tag=a.tag)
+    model = train(a.config, a.steps, seed=a.seed, reward=a.reward, features=feats, tag=a.tag, gate=a.gate)
     print("--- last model ---")
-    evaluate(model, a.config, reward=a.reward, features=feats)
+    evaluate(model, a.config, reward=a.reward, features=feats, gate=a.gate)
     best_path = f"models/{a.tag}_best/best_model.zip"
     if os.path.exists(best_path):
         print("--- best model (by eval reward) ---")
-        evaluate(DQN.load(best_path), a.config, reward=a.reward, features=feats)
+        evaluate(DQN.load(best_path), a.config, reward=a.reward, features=feats, gate=a.gate)
  

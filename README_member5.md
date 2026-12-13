@@ -11,7 +11,7 @@ Owner: Member 5 (Sandy Hany Sadek). Branch: `member5`. Pull request: #2 into `ma
 | `agents/sac.py` (SAC agent) | Done |
 | `agents/dqn.py` (DQN agent on the wrapper) | Done |
 | Hyperparameter study (Optuna: learning rate, discount factor, network size) | Done, for both reward versions |
-| Unit tests for my own module | Wrapper tested; agent smoke tests still to add |
+| Unit tests for my own module | Done: wrapper, agents and burn gate |
 | Report section | Written (separate document) |
 | Presentation slides | Not done yet |
 | Demo video | Waiting for Member 1's recorder |
@@ -23,7 +23,7 @@ Owner: Member 5 (Sandy Hany Sadek). Branch: `member5`. Pull request: #2 into `ma
 | Member 1 | `OrbitEnv`, `configs/easy.yaml`, interface stubs in `env/interfaces.py`, the `info` dict (`dv`, `fuel_left`, `min_miss`, `collision`, `pulses`) | Every agent, sweep and baseline runs on this environment. |
 | Member 3 | Reward v1 (`OrbitReward`, `make_reward_for_env`, folder `orbit_rl_member3_repo_branch/rewards/`) | Selected with `--reward v1`. Without the flag the placeholder reward from `env/interfaces.py` is used. |
 | Member 2 | Sensing, tracking and safety code is merged into the repo | **Not used yet.** All my experiments use the stub sensor and tracker, and no safety shield. |
-| Member 4 | Nothing | No dependency. |
+| Member 4 | The idea of a burn gate and of readable threat features (`training/dodge.py` on branch `feature/member-4`) | Not imported. `wrappers/burn_gate.py` is an independent implementation of the same idea (section 9). |
 
 Notes for others:
 * Member 3's evaluator needs a DQN action map. Please pass `dqn_action_map=make_action_map(5)` (from `wrappers.discrete_actions`) in `build_registry`. The `auto_pulse_every` value must match training (5).
@@ -119,8 +119,43 @@ SAC (6 trials): all trials had 0 collisions, but Δv was 107 to 206 m/s, and thr
 
 ## 8. Remaining work
 
-* Add smoke tests for `agents/dqn.py` and `agents/sac.py`.
 * Get the Pull Request #2 reviewed by another member and merged (I do not merge it myself).
-* Ask Member 3 to evaluate my checkpoints with the DQN action map.
-* Slides and demo video (the video needs Member 1's recorder).
-* Optional: observation normalisation for DQN, and runs with Member 2's sensor, tracker and shield.
+* Agree one environment stack (features and gate) with Members 3 and 4, then open a pull request for branch `member5-features`.
+* Evaluate every agent with Member 3's suite on the same wrappers. My checkpoints need the same wrappers, the 111-number observation and, for DQN, `make_action_map(5)`.
+* Demo video (needs Member 1's recorder).
+* Repeat with more seeds, on harder configurations, and with Member 2's sensor, tracker and shield.
+
+## 9. Update: observation features and burn gate (branch `member5-features`)
+
+Sections 5 and 6 point to two causes: nearby threats are almost invisible in the raw observation, and the environment lets an agent dodge without sensing. This branch removes both.
+
+New wrappers in `wrappers/`, switched on by `agents/common.py`:
+
+* `miss_features.py`: time of closest approach, miss distance, escape direction and needed Δv per threat slot. Observation grows from 63 to 111 numbers.
+* `fuel_limit.py`: the episode ends when the fuel is empty, with a penalty of 50.
+* `reward_scale.py`: reward times 0.1 during training only.
+* `burn_gate.py`: thrust is zeroed unless a tracked threat is predicted to pass within 50 m during the next 20 s. Same idea as Member 4's `training/dodge.py`, written independently. The agent picks the direction and strength of a burn, not when to burn.
+* `dv_scale.py`, `dv_penalty.py`, `auto_pulse.py`: earlier attempts to reduce fuel use (used by SAC).
+* `tuning/oracle_check.py`: hand-written reference policy (0.00 collisions, 5.6 m/s on easy).
+
+`agents/dqn.py` and `agents/sac.py` now train longer, save the best model during training (`models/<tag>_best/best_model.zip`) and a checkpoint every 10,000 steps, and print the evaluation of the last and best model on 50 episodes. Flag `--gate` turns the gate on.
+
+```
+python -m tests.test_burn_gate
+python -m tests.test_agents
+python -m agents.dqn --steps 300000 --gate --tag dqn_gate
+python -m agents.sac --steps 150000 --gate --tag sac_gate
+```
+
+Results on `configs/easy.yaml`, reward v1, last model, 50 test episodes (seeds from 100000):
+
+| Run | Collision rate | Mean Δv (m/s) |
+|---|---|---|
+| Oracle (hand-written) | 0.00 | 5.6 |
+| Rule-based, Member 3 (from Member 4's table) | 0.00 | 11.2 |
+| DQN, new features, no gate | 0.02 to 0.04 | 132 to 178 |
+| DQN, features and gate, seed 0 | 0.00 | 26.1 |
+| DQN, features and gate, seed 1 | 0.00 | 27.0 |
+| SAC, features and gate | 0.00 | 22.6 |
+
+Limits: one run per setting; the gate is a hand-written rule; these numbers use a different observation and end the episode on empty fuel, so they are not comparable with sections 5 and 6, and the rows from Members 3 and 4 come from their own evaluation. The best-model callback chooses on 10 episodes, which is noisy, so the last model is reported. The sweeps in section 5 were not repeated with the new setup (`tuning/sweep.py` still uses the old `train` signature).
