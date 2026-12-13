@@ -7,3 +7,8 @@ venv/
 .DS_Store
 *.zip
 tb/
+build/
+dist/
+models/zoo/_pre_resume/
+models/zoo/old_env/
+models/zoo/logs/

@@ -1,0 +1,11 @@
+# Fleet scenario: every agent is trained and compared on this. Only overrides; the rest is default.yaml.
+max_steps: 600
+threats:
+  rate_per_step: 0.06
+  warning_time_s: 10
+  attack_fraction: 0.5      # half of all objects are on a collision course
+  meteoroid_fraction: 0.5
+  shower_prob: 0.2
+  # Bigger meteoroids than default (5-50 cm instead of mm grains): Member 2's radar return falls
+  # as size^2 / distance^4, so mm grains are only seen ~1 s before impact and no agent could react.
+  meteoroid_radius_m: [0.05, 0.5]

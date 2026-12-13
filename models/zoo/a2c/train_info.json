@@ -1,0 +1,1 @@
+{"algo": "a2c", "name": "A2C (Actor-Critic)", "steps_done": 3500000, "budget": 4000000, "seconds": 4321.628808021545, "n_envs": 8, "kind": "continuous", "early_stopped": true}

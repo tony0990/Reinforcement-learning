@@ -9,6 +9,8 @@ Textures: Solar System Scope (solarsystemscope.com/textures), CC BY 4.0, based o
 """
 from pathlib import Path
 
+from concurrent.futures import ThreadPoolExecutor
+
 import numpy as np
 import pygame
 
@@ -49,8 +51,23 @@ class EarthTextures:
             self.levels.append((width, width // 2, _pack(day, arr["clouds"][..., :1]), _pack(arr["nightmap"], ocean)))
             del arr, day, ocean
 
-    def shade(self, n_ecef, lod_groups, cos_sun, haze, half_cos):
-        """Colour (3, M) in 0..1 for unit normals in the Earth-fixed frame."""
+    @staticmethod
+    def lighting(cos_sun, haze, half_cos):
+        """Every term that depends only on the Sun and the view, not on where Earth has turned to.
+        The Sun is fixed in the Hill frame, so this is computed once per Sun direction and reused."""
+        light = np.clip(cos_sun, 0, 1)
+        dayf = smoothstep(-0.12, 0.2, cos_sun)
+        g = np.clip(half_cos, 0, 1)
+        for _ in range(6):                                   # g ** 64, cheaply
+            g *= g
+        h = 0.07 + 0.65 * haze                               # air between us and the ground
+        f32 = lambda x: np.ascontiguousarray(x, dtype=np.float32)
+        return dict(sl=f32(1.3 * np.sqrt(light)), l1=f32(0.012 + 1.1 * light), glint=f32(g * dayf * 0.9),
+                    night=f32((1 - dayf) * 1.9), tw=f32(np.exp(-((cos_sun - 0.02) / 0.06) ** 2) * 0.22),
+                    keep=f32(1 - h), air=f32(h * (0.03 + 0.9 * dayf)))
+
+    def shade(self, n_ecef, lod_groups, L):
+        """Colour (3, M) in 0..1 for unit normals in the Earth-fixed frame; L from lighting()."""
         lon = np.arctan2(n_ecef[:, 1], n_ecef[:, 0]) + np.float32(np.pi)
         colat = np.float32(np.pi / 2) - np.arcsin(np.clip(n_ecef[:, 2], -1, 1))
         M = len(lon)
@@ -61,7 +78,8 @@ class EarthTextures:
             fu, fv = np.float32(W / (2 * np.pi)), np.float32(H / np.pi)
             u = (lon[sel] * fu).astype(np.int32) % W
             v = np.minimum((colat[sel] * fv).astype(np.int32), H - 1)
-            a[sel], b[sel] = ta[v * W + u], tb[v * W + u]
+            idx = v * W + u
+            a[sel], b[sel] = ta[idx], tb[idx]
             # cloud shadow: the cloud a few texels away darkens this ground point
             off = max(1, W // 1400)
             sh[sel] = ta[np.minimum(v + off, H - 1) * W + (u + off) % W]
@@ -70,29 +88,23 @@ class EarthTextures:
         shadow = sh.view(np.uint8).reshape(-1, 4)[:, 3].astype(np.float32) * np.float32(0.5 / 255)
         col, cl = a[:3], a[3] * np.float32(0.95)
         night, ocean = b[:3], b[3]
-
-        light = np.clip(cos_sun, 0, 1)
-        dayf = smoothstep(-0.12, 0.2, cos_sun)
         clear = 1 - cl
         # gentle grade toward what orbital photos show: a little less saturated, brighter mid-tones
         lum = 0.3 * col[0] + 0.59 * col[1] + 0.11 * col[2]
         col *= np.float32(0.82)
         col += np.float32(0.18) * lum
-        col *= (0.02 + 1.3 * np.sqrt(light) * (1 - shadow)) * clear
-        col += cl * (0.012 + 1.1 * light)
-        g = np.clip(half_cos, 0, 1)
-        for _ in range(6):                                   # g ** 64, cheaply
-            g *= g
-        g *= ocean * clear * dayf * 0.9
-        col += GLINT[:, None] * g
-        night *= (1 - dayf) * (1 - 0.85 * cl) * 1.9          # city lights
+        col *= (0.02 + L["sl"] * (1 - shadow)) * clear
+        col += cl * L["l1"]
+        col += GLINT[:, None] * (L["glint"] * ocean * clear)
+        night *= L["night"] * (1 - 0.85 * cl)                 # city lights
         col += night
-        tw = np.exp(-((cos_sun - 0.02) / 0.06) ** 2) * 0.22  # warm band along the terminator
-        col += TWILIGHT[:, None] * (tw * clear)
-        h = 0.07 + 0.65 * haze                               # air between us and the ground
-        col *= 1 - h
-        col += ATMOS[:, None] * (h * (0.03 + 0.9 * dayf))
+        col += TWILIGHT[:, None] * (L["tw"] * clear)        # warm band along the terminator
+        col *= L["keep"]
+        col += ATMOS[:, None] * L["air"]
         return col
+
+
+_POOL = ThreadPoolExecutor(2)
 
 
 class EarthView:
@@ -138,19 +150,43 @@ class EarthView:
         self.glow_i = glow[keep].astype(np.float32)
         self.mask = self.hit.reshape(self.h, self.w)
 
+    def _static(self, sun_world):
+        """Lighting terms and the background (space + atmosphere glow) for one Sun direction, cached."""
+        key = tuple(np.round(np.asarray(sun_world, float), 4))
+        if getattr(self, "_key", None) != key:
+            sun = np.asarray(sun_world, np.float32)
+            L = None
+            if len(self.n):
+                half = sun - self.d
+                half_cos = np.einsum("ij,ij->i", self.n, half) / np.linalg.norm(half, axis=1)
+                L = self.tex.lighting(self.n @ sun, self.haze, half_cos)
+            bg = np.empty((self.h * self.w, 3), np.float32)
+            bg[:] = SPACE
+            lit = self.glow_n @ np.asarray(sun_world, float)
+            bg[self.glow_idx] += (self.glow_i * (0.06 + 0.94 * smoothstep(-0.35, 0.25, lit)))[:, None] * ATMOS
+            bg[self.glow_idx] += (self.glow_i * np.exp(-((lit + 0.12) / 0.15) ** 2) * 0.5)[:, None] * TWILIGHT
+            self._bg = np.clip(bg * 255, 0, 255).astype(np.uint8)
+            self._L, self._key = L, key
+            self._hit_idx = np.flatnonzero(self.hit)
+            # split the ground pixels in two halves, shaded on two threads (numpy releases the GIL)
+            cut = [0, len(self.n) // 2, len(self.n)]
+            self._chunks = [(s0, s1, [g[(g >= s0) & (g < s1)] - s0 for g in self.lod_groups],
+                             None if L is None else {k: v[s0:s1] for k, v in L.items()})
+                            for s0, s1 in zip(cut[:-1], cut[1:])]
+        return self._L, self._bg
+
     def render(self, world_to_ecef, sun_world):
         """Returns an (h, w, 3) uint8 image."""
-        out = np.empty((self.h * self.w, 3), np.float32)
-        out[:] = SPACE
-        sun = np.asarray(sun_world, np.float32)
+        L, bg = self._static(sun_world)
+        out = bg.copy()
         if len(self.n):
-            half = sun - self.d
-            half_cos = np.einsum("ij,ij->i", self.n, half) / np.linalg.norm(half, axis=1)
-            out[self.hit] = self.tex.shade(self.n @ world_to_ecef.T.astype(np.float32), self.lod_groups,
-                                           self.n @ sun, self.haze, half_cos).T
-        lit = self.glow_n @ sun_world
-        out[self.glow_idx] += (self.glow_i * (0.06 + 0.94 * smoothstep(-0.35, 0.25, lit)))[:, None] * ATMOS
-        out[self.glow_idx] += (self.glow_i * np.exp(-((lit + 0.12) / 0.15) ** 2) * 0.5)[:, None] * TWILIGHT
-        out *= 255
-        np.clip(out, 0, 255, out=out)
-        return out.astype(np.uint8).reshape(self.h, self.w, 3)
+            Mt = world_to_ecef.T.astype(np.float32)
+
+            def part(c):
+                s0, s1, groups, Lc = c
+                col = self.tex.shade(self.n[s0:s1] @ Mt, groups, Lc)
+                col *= 255
+                np.clip(col, 0, 255, out=col)
+                return col.T.astype(np.uint8)
+            out[self._hit_idx] = np.concatenate(list(_POOL.map(part, self._chunks)))
+        return out.reshape(self.h, self.w, 3)

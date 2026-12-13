@@ -9,6 +9,7 @@ In "human" mode each env step is drawn as SUB interpolated frames, so you can wa
 """
 import math
 from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import pygame
@@ -18,24 +19,24 @@ from .earth import EarthTextures, EarthView, smoothstep
 from .effects import FIRE, PLUME, SMOKE, SPARK, Particles, glow
 from .satellite import Fragments, SatelliteModel, draw_polys, mesh_polys
 
-W, H = 1280, 720
+W, H = 1280, 880          # fits a 1920 x 1080/1200 screen with the 460 px fleet panel beside it
 SUB, FPS = 8, 32
-SLOWMO = 8   # slow motion, used only when an impact can no longer be avoided
+SLOWMO = 3   # slow motion, used only when an impact can no longer be avoided
 EARTH_WARP = 4.0       # main view: Earth turns this many times faster than simulation time
 INSET_WARP = 60.0
 FOV_DEG = 55
 CAM_OFFSET = np.array([12.0, -13.0, 9.0])
 LOOK_OFFSET = np.array([0.0, 0.0, -0.8])
 OMEGA_E = 7.2921159e-5
-EARTH_RES = (640, 360)
+EARTH_RES = (582, 400)    # W x H aspect, same pixel count (cost) as the old 640 x 360
 RADAR = pygame.Rect(20, H - 272, 252, 252)
-GLOBE = pygame.Rect(W - 272, 20, 252, 270)
+GLOBE = pygame.Rect(W - 282, 20, 262, 284)
 R0 = 100.0
 PULSE_FRAMES = 18
 SUN_DAY = np.array([0.75, 0.3, 0.6])       # Sun direction in the Hill frame: high, over the satellite
 SUN_NIGHT = np.array([-0.85, -0.3, 0.45])  # behind Earth: the satellite is in Earth's shadow
-BUTTON = pygame.Rect(24, 84, 178, 34)
-VIEW_BUTTON = pygame.Rect(24, 126, 178, 34)
+BUTTON = pygame.Rect(24, 84, 206, 34)
+VIEW_BUTTON = pygame.Rect(24, 126, 206, 34)
 # views the C key cycles through: (name, camera index); index k > 0 looks along threat_dirs[k - 1]
 VIEWS = [("Chase", 0), ("Top down", 2), ("Front", 4), ("Behind", 3), ("Side", 6), ("Below", 1)]
 
@@ -43,7 +44,7 @@ C = {
     "text": (226, 232, 244), "dim": (150, 162, 186), "line": (60, 78, 108), "panel": (8, 14, 26, 175),
     "debris": (232, 163, 61), "meteoroid": (240, 92, 110), "hidden": (110, 122, 146),
     "sensor": (95, 211, 230), "safety": (168, 149, 255), "good": (120, 208, 138), "sat": (244, 246, 250),
-    "plume": (255, 176, 74),
+    "plume": (255, 176, 74), "satellite": (150, 200, 255),
 }
 
 
@@ -123,8 +124,9 @@ class Renderer:
         self.surf = pygame.Surface((W, H))
         self.add = pygame.Surface((W, H))
         self.over = pygame.Surface((W, H), pygame.SRCALPHA)
+        self.over_dirty = None
         self.f_small, self.f_body, self.f_label, self.f_big, self.f_huge = (
-            _font(13), _font(16), _font(19), _font(34), _font(54))
+            _font(15), _font(17), _font(20), _font(36), _font(56))
         self.rng = np.random.default_rng(1)       # visuals only; never touches the env's RNG
         # camera 0 chases the satellite; the others look past it toward an incoming object (cut to on a close pass)
         dirs = [np.array(v, float) for v in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
@@ -133,6 +135,7 @@ class Renderer:
         lift = lambda f: (np.array([0, 1.0, 0]) if abs(f[0]) > 0.9 else np.array([1.0, 0, 0])) * 3.5
         self.cams = [Camera(CAM_OFFSET, LOOK_OFFSET)] + [Camera(-f * 16 + lift(f), f * 3) for f in dirs]
         self.view, self.view_choice = 0, 0
+        self.views = list(VIEWS)
         self.cam = self.cams[0]
         self.model = SatelliteModel()
         self.particles = Particles()
@@ -146,7 +149,7 @@ class Renderer:
         self.night, self.night_target = 0.0, 0.0   # 0 day, 1 night; toggled with N or the on-screen button
 
         # Earth seen by the main camera (fixed orientation, so ray hits are precomputed)
-        tex = EarthTextures()
+        tex = self.tex = EarthTextures()
         ew, eh = EARTH_RES
         px, py = np.meshgrid((np.arange(ew) + 0.5) * W / ew, (np.arange(eh) + 0.5) * H / eh)
         self.earths = []
@@ -158,8 +161,8 @@ class Renderer:
         self.earth = self.earths[0]
 
         # Earth inset (orthographic, unit sphere)
-        gs = 210
-        self.g_scale = 90.0
+        gs = 224
+        self.g_scale = 96.0
         gx, gy = np.meshgrid((np.arange(gs) + 0.5 - gs / 2) / self.g_scale, -(np.arange(gs) + 0.5 - gs / 2) / self.g_scale)
         origins = np.stack([gx, gy, np.full_like(gx, 3.0)], -1)
         self.globe = EarthView(tex, origins, np.broadcast_to([0, 0, -1.0], origins.shape), (0, 0, 0), 1.0, 0.03)
@@ -183,6 +186,13 @@ class Renderer:
         self.star_col = (np.array([200, 210, 255]) * (0.25 + 0.75 * mag[:, None])).astype(np.uint8)
 
         self.globe_img, self.globe_frame = None, 0
+        self.globe_cache, self.globe_cache_frame = None, -99
+        # the Earth image of the next frame is rendered on a worker thread while this frame is drawn
+        # (numpy and pygame release the GIL, so the two really overlap)
+        self._pool = ThreadPoolExecutor(1)
+        self._earth_next = None
+        self._earth_last = None
+        self._text_cache = {}
         self.vis_t = 0.0      # visual clock, keeps running across episodes so the Earth never jumps
         self.frame = 0
         t = c["threats"]
@@ -197,7 +207,7 @@ class Renderer:
         self.prev_sat = None
         self.cam_target = self.env.sat[:3].copy()
         self.explosion = None
-        self._set_view(VIEWS[self.view_choice][1]) if hasattr(self, "cams") else None
+        self._set_view(self.views[self.view_choice][1]) if hasattr(self, "cams") else None
         self.last_pulse_step = self.env.pulse_step
         self.pulse_frame0 = -999
 
@@ -218,7 +228,7 @@ class Renderer:
         a_hit, hitter = self._hit_fraction() if hit else (None, None)
         doomed = hitter if hit else (self._doomed() if env.steps > 0 else None)
         self.slow = doomed is not None
-        self._set_view(self._view_for(doomed) if self.slow else VIEWS[self.view_choice][1])
+        self._set_view(self._view_for(doomed) if self.slow else self.views[self.view_choice][1])
         n_sub = 1 if env.steps == 0 else SUB * (SLOWMO if self.slow else 1)
         scale = SUB / n_sub if env.steps else 1.0
         for k in range(1, n_sub + 1):
@@ -243,9 +253,9 @@ class Renderer:
             self.night_target = 1.0 - self.night_target
             return True
         if (e.type == pygame.KEYDOWN and e.key == pygame.K_c) or (click and VIEW_BUTTON.collidepoint(e.pos)):
-            self.view_choice = (self.view_choice + 1) % len(VIEWS)
+            self.view_choice = (self.view_choice + 1) % len(self.views)
             if not self.slow:
-                self._set_view(VIEWS[self.view_choice][1])
+                self._set_view(self.views[self.view_choice][1])
             return True
         return False
 
@@ -273,6 +283,7 @@ class Renderer:
             self.view, self.cam, self.earth = k, self.cams[k], self.earths[k]
 
     def close(self):
+        self._pool.shutdown(wait=True)
         if self.window is not None:
             pygame.display.quit()
             self.window = None
@@ -283,16 +294,19 @@ class Renderer:
         if self.explosion is not None:
             amp = 14 * max(0.0, 1 - self.explosion["t"] / 0.8)
             shake = tuple(self.rng.normal(0, amp, 2).astype(int))
-        self.window.fill((0, 0, 0))
+        if shake != (0, 0):
+            self.window.fill((0, 0, 0))
         self.window.blit(self.surf, shake)
         pygame.event.pump()
         pygame.display.flip()
         self.clock.tick(FPS)
 
+    def _orbit_at(self, t, warp):
+        """LVLH->ECI rotation and Earth rotation angle at visual time t."""
+        return self.Ri @ _rz(self.n * t * warp), self.theta0 + OMEGA_E * t * warp
+
     def _orbit_frame(self, warp):
-        """LVLH->ECI rotation and Earth rotation angle at the current visual time."""
-        u = self.n * self.vis_t * warp
-        return self.Ri @ _rz(u), self.theta0 + OMEGA_E * self.vis_t * warp
+        return self._orbit_at(self.vis_t, warp)
 
     def _frame(self, alpha, dt, frames, scale=1.0):
         """One drawn frame. dt is real seconds per frame; scale < 1 is slow motion."""
@@ -306,7 +320,7 @@ class Renderer:
 
         prev = self.prev_sat if self.prev_sat is not None else env.sat[:3]
         sat = prev + (env.sat[:3] - prev) * alpha
-        self.cam_target += (sat - self.cam_target) * min(1.0, 3.0 * dt)
+        self.cam_target += (self._cam_aim(sat, alpha) - self.cam_target) * min(1.0, 3.0 * dt)
         self.cam.pos = self.cam_target + self.cam.offset
 
         A, theta = self._orbit_frame(EARTH_WARP)
@@ -317,17 +331,20 @@ class Renderer:
         fill = 0.32 * (1 - sun_on)               # soft light so the satellite stays readable at night
 
         # background: Earth + atmosphere, then stars where Earth is not
-        img = self.earth.render(_rz(-theta) @ A, sun)
-        bg = pygame.image.frombytes(img.tobytes(), EARTH_RES, "RGB")
-        self.surf.blit(pygame.transform.smoothscale(bg.convert(self.surf), (W, H)), (0, 0))
+        bg = self._earth_image(A, theta, sun)
+        self._prefetch_earth(env.dt / SUB * frames * scale, sun)
+        self.surf.blit(bg, (0, 0))
         self._draw_stars(A)
 
         self.add.fill((0, 0, 0))
-        self.over.fill((0, 0, 0, 0))
+        if self.over_dirty is not None:           # the overlay only ever holds the pulse ring: clear just that
+            self.over.fill((0, 0, 0, 0), self.over_dirty)
+            self.over_dirty = None
 
         # threats sorted far to near, with the satellite drawn at its depth
         items = self._threat_items(alpha, sat)
         sat_z = float(self.cam.to_cam(sat)[2])
+        self._draw_others(alpha, sat, sun, sun_on, fill, dt * frames * scale)
         self._draw_trails()
         self.markers, self.labels, self.late = [], [], []
         far = [it for it in items if it[1][2] >= sat_z]
@@ -353,19 +370,60 @@ class Renderer:
         self.particles.draw(self.cam, self.add, self.surf)
         self._draw_explosion_light()
         self._draw_pulse(sat)
-        self.surf.blit(self.add, (0, 0), special_flags=pygame.BLEND_ADD)
+        lit = self.add.get_bounding_rect()          # additive light usually covers a small part of the screen
+        if lit.width:
+            self.surf.blit(self.add, lit, lit, special_flags=pygame.BLEND_ADD)
         for hot, rock, base in self.late:                    # meteoroid bodies, over their glow
             pygame.draw.polygon(self.surf, (255, 176, 90), hot)
             pygame.draw.polygon(self.surf, base, rock)
             pygame.draw.polygon(self.surf, base * 1.6, rock, 1)
-        self.surf.blit(self.over, (0, 0))
+        if self.over_dirty is not None:
+            self.surf.blit(self.over, self.over_dirty, self.over_dirty)
         worst = self._draw_tracks(alpha, sat)
 
         self._draw_radar(sat, alpha, worst)
         self._draw_globe(sun)
         self._draw_hud(worst)
 
+    def _cam_aim(self, sat, alpha):
+        """Point the camera keeps centred (the followed satellite)."""
+        return sat
+
+    def _earth_bg(self, earth, M, sun):
+        """Full-size background surface (Earth + glow), upscaled; runs on the worker thread."""
+        img = earth.render(M, sun)
+        bg = pygame.image.frombuffer(img.tobytes(), EARTH_RES, "RGB")
+        return pygame.transform.smoothscale(bg, (W, H))
+
+    def _earth_image(self, A, theta, sun):
+        """This frame's Earth: the prefetched image if it was made for this camera, else render now.
+        If the worker has not finished yet, the last image is shown once more rather than stalling the frame."""
+        last = self._earth_last
+        job = self._earth_next
+        if job is not None:
+            view, sun_used, fut = job
+            if not fut.done() and last is not None and last[0] == self.view and self.frame - last[2] <= 2:
+                return last[1]
+            self._earth_next = None
+            img = fut.result()
+            if view == self.view and np.allclose(sun_used, sun, atol=0.02):
+                self._earth_last = (self.view, img, self.frame)
+                return img
+        img = self._earth_bg(self.earth, _rz(-theta) @ A, sun)
+        self._earth_last = (self.view, img, self.frame)
+        return img
+
+    def _prefetch_earth(self, dvis, sun):
+        if self._earth_next is not None:           # the worker is still on the previous one
+            return
+        A, theta = self._orbit_at(self.vis_t + dvis, EARTH_WARP)
+        self._earth_next = (self.view, sun.copy(),
+                            self._pool.submit(self._earth_bg, self.earth, _rz(-theta) @ A, sun))
+
     # ------------------------------------------------------------------ scene pieces
+    def _draw_others(self, alpha, sat, sun, sun_on, fill, dt):
+        """Hook for subclasses: anything drawn behind the threats (the fleet app's other satellites)."""
+
     def _draw_stars(self, A):
         pc = (self.stars @ A) @ self.cam.R.T
         ok = pc[:, 2] > 0.05
@@ -462,6 +520,14 @@ class Renderer:
             self.surf.blit(img, (c[0] - img.get_width() / 2, c[1] - img.get_height() / 2))
 
     def _draw_threat(self, th, pc, tc, tracked, dist):
+        if th.kind == "satellite":                 # another spacecraft crossing our orbit: draw the spacecraft
+            if pc[2] > 1.0:
+                v = self.cam.pos + pc @ self.cam.R
+                draw_polys(self.surf, mesh_polys(self.model.world(v, 0.0), self.model.mesh, self.cam,
+                                                 self._sun(), 1.0, fill=0.3))
+            elif tracked:
+                self.markers.append((dist, pc, C["satellite"]))
+            return
         x, y = self.cam.project(pc) if pc[2] > 0.5 else (-1e9, -1e9)
         if not (-60 < x < W + 60 and -60 < y < H + 60):
             if tracked:
@@ -544,16 +610,16 @@ class Renderer:
                     pygame.draw.circle(self.surf, col, q, 1.5)
         return worst
 
-    def _thrust(self, sat, dt):
+    def _thrust(self, sat, dt, dv=None, density=1.0):
         env = self.env
-        dv = env.last_dv
+        dv = env.last_dv if dv is None else dv
         max_dv = env.cfg["max_dv_per_step"]
         for k in range(3):
             if abs(dv[k]) < 1e-6:
                 continue
             exit_, axis = self.model.nozzle_exit((k, -1 if dv[k] > 0 else 1))
             power = min(1.0, abs(dv[k]) / max_dv)
-            n = int((8 + 16 * power) * dt * FPS)
+            n = int((8 + 16 * power) * dt * FPS * density)
             jitter = self.rng.normal(0, 0.07, (n, 3))
             vel = (axis + jitter) * self.rng.uniform(10, 16, (n, 1))
             self.particles.emit(sat + exit_, vel, self.rng.uniform(0.15, 0.4, n), 0.08, 0.3 + 0.2 * power, PLUME, drag=0.3)
@@ -638,8 +704,9 @@ class Renderer:
             p = self.cam.project(pc)
             rp = self.cam.f * R / pc[2]
             a = 1 - frac
-            pygame.draw.circle(self.over, (*C["sensor"], int(30 * a)), p, rp)
-            pygame.draw.circle(self.over, (*C["sensor"], int(220 * a)), p, rp, 3)
+            r1 = pygame.draw.circle(self.over, (*C["sensor"], int(30 * a)), p, rp)
+            r2 = pygame.draw.circle(self.over, (*C["sensor"], int(220 * a)), p, rp, 3)
+            self.over_dirty = r1.union(r2).clip(self.over.get_rect())
         else:                       # the wave has passed the camera: brief cyan wash
             a = max(0.0, 1 - frac) * 0.5
             self.add.fill((int(20 * a), int(60 * a), int(70 * a)), special_flags=pygame.BLEND_ADD)
@@ -697,10 +764,19 @@ class Renderer:
             self._text(f"Next pass {_fmt_dist(miss)} in {tca:.1f} s", (RADAR.left + 12, RADAR.bottom - 22), self.f_small, col)
 
     def _draw_globe(self, sun_lvlh):
+        """The Earth inset changes slowly: redrawn every 4th frame, reused in between."""
+        if self.globe_cache is not None and 0 <= self.frame - self.globe_cache_frame < 4:
+            self.surf.blit(self.globe_cache, GLOBE)
+            return
+        self._draw_globe_now(sun_lvlh)
+        self.globe_cache = self.surf.subsurface(GLOBE).copy()
+        self.globe_cache_frame = self.frame
+
+    def _draw_globe_now(self, sun_lvlh):
         self._panel(GLOBE, "Orbit", f"{self.env.cfg['altitude_km']} km, {self.env.cfg['inclination_deg']}°, time ×60")
         A, theta = self._orbit_frame(INSET_WARP)
         V = self.V
-        if self.globe_img is None or self.frame - self.globe_frame >= 3:   # slow-moving: redraw every 3rd frame
+        if self.globe_img is None or self.frame - self.globe_frame >= 8:   # slow-moving: re-render every 8th frame
             img = self.globe.render(_rz(-theta) @ V.T, V @ (A @ sun_lvlh))
             self.globe_img = pygame.image.frombytes(img.tobytes(), (self.g_size, self.g_size), "RGB")
             self.globe_frame = self.frame
@@ -738,10 +814,9 @@ class Renderer:
     # ------------------------------------------------------------------ HUD
     def _draw_hud(self, worst):
         env, s = self.env, self.surf
-        m, sec = divmod(int(env.t), 60)
-        self._text(f"T+{m:02d}:{sec:02d}", (24, 16), self.f_big, C["text"])
-        self._text(f"Step {env.steps} of {env.cfg['max_steps']}.  Earth sped up {EARTH_WARP:.0f}×",
-                   (26, 58), self.f_small, C["dim"])
+        title, sub = self._clock_text()
+        self._text(title, (24, 16), self.f_big, C["text"])
+        self._text(sub, (26, 58), self.f_small, C["dim"])
 
         bar = pygame.Rect(RADAR.right + 16, H - 96, W - RADAR.right - 36, 76)
         pygame.draw.rect(s, (8, 14, 26), bar, border_radius=10)
@@ -786,10 +861,14 @@ class Renderer:
             pygame.draw.rect(s, C["meteoroid"], r, 1, border_radius=8)
             s.blit(img, img.get_rect(center=r.center))
 
+    def _clock_text(self):
+        m, sec = divmod(int(self.env.t), 60)
+        return f"T+{m:02d}:{sec:02d}", f"Step {self.env.steps} of {self.env.cfg['max_steps']}.  Earth sped up {EARTH_WARP:.0f}×"
+
     def _draw_button(self):
         s = self.surf
         to_night = self.night_target < 0.5
-        mouse = pygame.mouse.get_pos() if pygame.display.get_init() and self.window else (-1, -1)
+        mouse = self._mouse()
         self._draw_view_button(VIEW_BUTTON.collidepoint(mouse))
         hover = BUTTON.collidepoint(mouse)
         pygame.draw.rect(s, (22, 34, 58) if hover else (8, 14, 26), BUTTON, border_radius=8)
@@ -808,6 +887,10 @@ class Renderer:
         pygame.draw.rect(s, C["line"], key, 1, border_radius=4)
         self._text("N", (key.left + 5, key.top + 1), self.f_small, C["dim"])
 
+    def _mouse(self):
+        """Mouse position in main-view coordinates."""
+        return pygame.mouse.get_pos() if pygame.display.get_init() and self.window else (-1, -1)
+
     def _draw_view_button(self, hover):
         s, r = self.surf, VIEW_BUTTON
         pygame.draw.rect(s, (22, 34, 58) if hover else (8, 14, 26), r, border_radius=8)
@@ -815,12 +898,18 @@ class Renderer:
         cx, cy = r.left + 20, r.centery                      # camera icon
         pygame.draw.rect(s, (220, 226, 255), (cx - 9, cy - 6, 15, 12), 2, border_radius=2)
         pygame.draw.polygon(s, (220, 226, 255), [(cx + 6, cy - 2), (cx + 11, cy - 5), (cx + 11, cy + 5), (cx + 6, cy + 2)])
-        self._text(f"View: {VIEWS[self.view_choice][0]}", (r.left + 38, r.top + 8), self.f_body, C["text"])
+        self._text(f"View: {self.views[self.view_choice][0]}", (r.left + 38, r.top + 8), self.f_body, C["text"])
         key = pygame.Rect(r.right - 26, r.top + 8, 18, 18)
         pygame.draw.rect(s, C["line"], key, 1, border_radius=4)
         self._text("C", (key.left + 5, key.top + 1), self.f_small, C["dim"])
 
-    def _text(self, txt, pos, font, col):
-        img = font.render(txt, True, col)
-        self.surf.blit(img, pos)
+    def _text(self, txt, pos, font, col, surf=None):
+        """Rendered text is cached: most HUD strings repeat from frame to frame."""
+        key = (txt, id(font), tuple(col))
+        img = self._text_cache.get(key)
+        if img is None:
+            if len(self._text_cache) > 3000:
+                self._text_cache.clear()
+            img = self._text_cache[key] = font.render(txt, True, col)
+        (self.surf if surf is None else surf).blit(img, pos)
         return img.get_width()

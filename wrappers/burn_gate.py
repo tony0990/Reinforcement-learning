@@ -28,6 +28,20 @@ def risky_slots(obs, range_m, radius_m=50.0, horizon_s=20.0):
     return approaching & (tca <= horizon_s) & (np.linalg.norm(miss, axis=1) < radius_m)
  
  
+def risky_any_batch(obs_batch, range_m, radius_m=50.0, horizon_s=20.0):
+    """risky_slots(o).any() for every row of a (B, >=HEAD+K*SLOT) batch, vectorised."""
+    obs_batch = np.asarray(obs_batch, dtype=float)
+    k = (obs_batch.shape[1] - HEAD) // SLOT
+    slots = obs_batch[:, HEAD:HEAD + k * SLOT].reshape(len(obs_batch), k, SLOT)
+    p, v = slots[..., 0:3] * range_m, slots[..., 3:6] * 1e3
+    vv = np.einsum("bij,bij->bi", v, v)
+    valid = (slots[..., 6] > 0.5) & (vv > 1e-9)
+    tca = np.where(valid, -np.einsum("bij,bij->bi", p, v) / np.where(valid, vv, 1.0), 0.0)
+    approaching = valid & (tca > 0)
+    miss = np.linalg.norm(p + v * tca[..., None], axis=-1)
+    return (approaching & (tca <= horizon_s) & (miss < radius_m)).any(axis=1)
+
+
 class BurnGate(gym.Wrapper):
     def __init__(self, env, radius_m=50.0, horizon_s=20.0):
         super().__init__(env)

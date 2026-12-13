@@ -2,6 +2,7 @@ import numpy as np
 
 from env.dynamics import burn, cw_stm, mean_motion, swept_miss
 from env.orbit_env import OrbitEnv
+from render.renderer import H as RH, W as RW   # frame size follows the renderer
 
 
 def test_cw_rest_stays_and_period_closes():
@@ -37,7 +38,7 @@ def test_env_runs_seeded_and_renders():
         if term:
             break
     frame = env.render()
-    assert frame.shape == (720, 1280, 3)
+    assert frame.shape == (RH, RW, 3)
     env.close()
 
 
@@ -50,7 +51,7 @@ def test_collision_renders_explosion():
     _, _, term, _, info = env.step(np.zeros(4))
     assert term and info["collision"]
     frame = env.render()
-    assert frame.shape == (720, 1280, 3) and env._renderer.explosion is not None
+    assert frame.shape == (RH, RW, 3) and env._renderer.explosion is not None
     env.close()
 
 

@@ -1,0 +1,1 @@
+{"algo": "ppo", "name": "PPO", "steps_done": 2300000, "budget": 4000000, "seconds": 3350.9076833724976, "n_envs": 8, "kind": "continuous", "early_stopped": true}

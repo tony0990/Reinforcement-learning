@@ -49,11 +49,11 @@ class ThreatGenerator:
         if kind == "debris":
             lo, hi = c["debris_speed_kms"]
             speed = rng.uniform(lo, hi) * 1e3
-            radius = _power_law(rng, 0.01, 1.0, 2.6) / 2
+            radius = _power_law(rng, *c.get("debris_radius_m", (0.005, 0.5)), 2.6)
         else:
             lo, hi = c["meteoroid_speed_kms"]
             speed = (lo + (hi - lo) * rng.beta(2, 5)) * 1e3   # most meteoroids are slow-ish
-            radius = _power_law(rng, 0.001, 0.01, 2.6) / 2
+            radius = _power_law(rng, *c.get("meteoroid_radius_m", (0.0005, 0.005)), 2.6)
         warn = c["warning_time_s"]
         # shortcut: straight-line guess of the satellite's position; fine over a few seconds of CW drift
         target = np.zeros(3) if sat is None else sat[:3] + sat[3:] * warn

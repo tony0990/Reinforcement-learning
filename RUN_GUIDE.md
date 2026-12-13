@@ -1,61 +1,47 @@
-# ORBIT-RL: merged project
+# ORBIT-RL: how to run it
 
-All commands run from this folder. Python 3.10 or newer. These commands have not been run on the merged folder yet.
+## The program, no Python needed
+Double-click `ORBIT-RL.exe`. The first start unpacks for about 30 seconds; after that it opens a
+1740 × 880 window with every trained agent flying its own satellite.
 
-## Who owns what
-| Member | Folders |
+| Control | Action |
 |---|---|
-| 1 | env/ threats/ render/ configs/ demo.py |
-| 2 | no code in the repository yet (the stubs in env/interfaces.py are used) |
-| 3 | orbit_rl_member3_repo_branch/ (rewards, rule-based baseline, evaluation) |
-| 4 | agents/ppo*.py training/ configs/curriculum.yaml tests/test_ppo.py results/ |
-| 5 | agents/sac.py agents/dqn.py wrappers/ tuning/ tuning_results/ |
+| `<` `>` buttons, Left / Right, Tab, 1-8, number chips, or a row in the panel | switch satellite |
+| O, or click the small globe | orbit map: every orbit around the Earth, the next crossings with a countdown |
+| M, or click in space | throw a meteoroid at the followed satellite (a click picks the direction) |
+| B | meteor storm across the whole fleet |
+| S | shared sensing on / off |
+| [ and ] | radar wave every fewer / more seconds |
+| N | day / night |
+| C | camera view (chase, top down, front, behind, side, below) |
+| F | auto-follow the satellite about to be hit |
+| P | pause |
+| V | start / stop recording to MP4 (recordings/) |
+| R | restart with a new seed |
+| Esc | quit |
 
-## 1. Install
-    python -m venv .venv
-    .venv\Scripts\activate            (Linux/macOS: source .venv/bin/activate)
+Command line options: `ORBIT-RL.exe --agents ppo,sac,marl --seed 3 --seconds 60 --record run.mp4`.
+
+## From source (Python 3.10)
     pip install -r requirements.txt
+    python app.py
 
-## 2. Check before training
-    python -m tests.test_core
-    python -m tests.test_discrete_actions
-    python -m tests.test_ppo
-    python -m pytest orbit_rl_member3_repo_branch/tests/member3
+Train, export, evaluate and rebuild:
 
-## 3. Train (Member 4)
-    python -m training.train --algo ppo  --curriculum    --run-name ppo_curr
-    python -m training.train --algo ppo  --no-curriculum --run-name ppo_nocurr
-    python -m training.train --algo rppo --curriculum    --run-name rppo_curr
-    tensorboard --logdir runs
+    python -m agents.zoo --algo ppo          (and a2c, rppo, sac, dqn)
+    python -m agents.tabular --algo q --episodes 10000     (and --algo sarsa)
+    python -m agents.marl --steps 1500000 --worlds 3
+    python -m agents.export --check
+    python -m xai.surrogate
+    python -m agents.evaluate                 tables and plots in results/fleet/
+    python docs/take_screenshots.py
+    python docs/make_presentation.py          docs/ORBIT-RL_presentation.pptx
+    python build_exe.py                       dist/ORBIT-RL.exe
 
-Quick trial first:
+Tests:
 
-    python -m training.train --algo ppo --config configs/easy.yaml --no-curriculum --total-timesteps 50000 --run-name trial
+    python -m pytest tests -q
+    cd orbit_rl_member3_repo_branch && python -m pytest tests -q
 
-## 4. Evaluate and plot (Member 4 models)
-    python -m training.evaluate_member3 --run ppo_curr=runs/ppo_curr --run ppo_nocurr=runs/ppo_nocurr --run rppo_curr=runs/rppo_curr
-    python -m training.plot_curves runs/ppo_curr runs/ppo_nocurr runs/rppo_curr
-
-## 5. Member 5
-    python -m agents.sac
-    python -m agents.dqn
-    python -m tuning.sweep --algo dqn --trials 10 --steps 30000      (overwrites tuning_results/dqn.csv)
-
-## 6. Member 3's own evaluation script
-It needs their folder on the import path.
-
-PowerShell:
-
-    $env:PYTHONPATH = "orbit_rl_member3_repo_branch;."
-    python -m experiments.run_orbit_env_eval --episodes 200 --sac models/sac.zip
-
-Linux/macOS:
-
-    PYTHONPATH=orbit_rl_member3_repo_branch:. python -m experiments.run_orbit_env_eval --episodes 200 --sac models/sac.zip
-
-Do not pass Member 4 models to its --ppo / --recurrent_ppo flags; use section 4.
-
-## Known gaps
-- Member 5's agents train on the placeholder reward, Member 4's on Member 3's reward, so their returns are not comparable.
-- Member 3's script cannot evaluate the DQN model as is (it is not given the discrete action map).
-- results/fuel_sweep/ was produced before the blind-dodge fix. Use `--out runs/fuel_sweep_v2` for a new sweep.
+The whole project (idea, logic, file structure, models and their comparison) is explained in
+PROJECT_WORKFLOW.md.

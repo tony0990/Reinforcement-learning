@@ -113,16 +113,21 @@ class Particles:
         ts = (t * (STEPS - 1)).astype(int)
         kinds = self.kind[idx]
         tails = cam.project(cam.to_cam(self.pos[idx] - self.vel[idx] * 0.035))
-        for j in range(len(idx)):
-            k, (x, y) = kinds[j], sp[j]
-            if not (-300 < x < 1580 and -300 < y < 1020):
-                continue
+        on = (sp[:, 0] > -300) & (sp[:, 0] < 1580) & (sp[:, 1] > -300) & (sp[:, 1] < 1020)
+        smoke, glow = [], []                        # batched: one blits() call is far cheaper than many blit()s
+        half = SIZES[si] / 2
+        for j in np.flatnonzero(on):
+            k = kinds[j]
             if k == SPARK:
                 c = ramp(SPARK, t[j]) * (1 - t[j])
-                pygame.draw.line(add, c, (x, y), tails[j], 2)
+                pygame.draw.line(add, c, sp[j], tails[j], 2)
                 continue
-            d = SIZES[si[j]]
+            dest = (sp[j, 0] - half[j], sp[j, 1] - half[j])
             if k == SMOKE:
-                surf.blit(sprite(SMOKE, ts[j], si[j]), (x - d / 2, y - d / 2))
+                smoke.append((sprite(SMOKE, ts[j], si[j]), dest))
             else:
-                add.blit(sprite(k, ts[j], si[j]), (x - d / 2, y - d / 2), special_flags=pygame.BLEND_ADD)
+                glow.append((sprite(k, ts[j], si[j]), dest, None, pygame.BLEND_ADD))
+        if smoke:
+            surf.blits(smoke, doreturn=False)
+        if glow:
+            add.blits(glow, doreturn=False)

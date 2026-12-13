@@ -76,7 +76,7 @@ The sensor range (800 km) covers the farthest spawn, so one pulse can see every 
 
 - **Main view**: a chase camera behind the satellite, with Earth below. Everything runs at normal
   speed, near misses included, so you can always react. Only when a hit is certain (not even a
-  full burn in any direction could get the satellite clear in time) does the picture go into 8×
+  full burn in any direction could get the satellite clear in time) does the picture go into 3×
   slow motion and cut to a camera looking past the satellite at the incoming object.
   Key taps made while a step is being drawn still count on the next step. Fast objects leave glowing trails.
   Press **C** or click the view button to cycle the camera: Chase, Top down, Front, Behind, Side, Below.

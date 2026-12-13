@@ -8,6 +8,7 @@ from member2 import Member2Env
 from safety import SafetyShield
 from sensing import ActiveSensor, SensorConfig
 from tracking import KalmanTracker
+from render.renderer import H as RH, W as RW   # frame size follows the renderer
 
 
 def static_config(**overrides):
@@ -159,6 +160,6 @@ def test_member1_rgb_renderer_accepts_member2_tracks():
         env.step([0, 0, 0, 1])
         assert len(env.tracks) == 1
         frame = env.render()
-        assert frame.shape == (720, 1280, 3) and frame.dtype == np.uint8
+        assert frame.shape == (RH, RW, 3) and frame.dtype == np.uint8
     finally:
         env.close()

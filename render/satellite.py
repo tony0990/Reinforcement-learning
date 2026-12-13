@@ -235,18 +235,18 @@ def mesh_polys(V, mesh, cam, sun, sun_on, col=None, back=None, fragments=False, 
     return [(pts[i, :K[i]], rgb[i]) for i in order if ok[i]]
 
 
-def draw_polys(surf, polys):
-    """Draw with 2x supersampling for smooth edges."""
+def poly_sprite(polys, size):
+    """Polygons drawn with 2x supersampling onto their own small surface -> (surface, top-left) or None."""
     if not polys:
-        return
+        return None
     allp = np.concatenate([p for p, _ in polys])
-    sw, sh = surf.get_size()
+    sw, sh = size
     x0, y0 = np.floor(allp.min(0)).astype(int) - 2
     x1, y1 = np.ceil(allp.max(0)).astype(int) + 2
     x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, sw), min(y1, sh)
     w, h = x1 - x0, y1 - y0
     if w <= 0 or h <= 0:
-        return
+        return None
     ss = 2 if w * h < 350_000 else 1
     tmp = pygame.Surface((w * ss, h * ss), pygame.SRCALPHA)
     off = np.array([x0, y0])
@@ -254,4 +254,11 @@ def draw_polys(surf, polys):
         pygame.draw.polygon(tmp, rgb, ((pts - off) * ss).tolist())
     if ss > 1:
         tmp = pygame.transform.smoothscale(tmp, (w, h))
-    surf.blit(tmp, (x0, y0))
+    return tmp, (int(x0), int(y0))
+
+
+def draw_polys(surf, polys):
+    """Draw with 2x supersampling for smooth edges."""
+    out = poly_sprite(polys, surf.get_size())
+    if out is not None:
+        surf.blit(*out)
