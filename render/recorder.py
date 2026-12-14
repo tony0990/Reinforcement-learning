@@ -107,7 +107,7 @@ class ReplayEnv:
 
 def replay(path, video=None, fps_limit=True):
     import pygame
-    from render.renderer import Renderer
+    from render.renderer import Renderer, events
     with open(path, "rb") as f:
         data = pickle.load(f)
     env = ReplayEnv(data)
@@ -123,7 +123,7 @@ def replay(path, video=None, fps_limit=True):
     r.render("human")
     k, quit_ = 1, False
     while k < len(env.frames) and not quit_:
-        for e in pygame.event.get():
+        for e in events():
             if e.type == pygame.QUIT or (e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE):
                 quit_ = True
             else:

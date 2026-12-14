@@ -17,6 +17,7 @@ import numpy as np
 import pygame
 
 from env.orbit_env import OrbitEnv
+from render.renderer import events
 
 
 def manual_action(taps):
@@ -39,7 +40,7 @@ def main():
     env.render()
     while True:
         taps = set()
-        for e in pygame.event.get():
+        for e in events():
             if env._renderer and env._renderer.handle_event(e):
                 continue
             if e.type == pygame.QUIT or (e.type == pygame.KEYDOWN and e.key == pygame.K_ESCAPE):

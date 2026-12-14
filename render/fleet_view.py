@@ -12,6 +12,7 @@ followed satellite (what-if table, SHAP bars, the rule it follows), and the miss
 from __future__ import annotations
 
 import math
+from collections import deque
 
 import numpy as np
 import pygame
@@ -20,8 +21,8 @@ from env.dynamics import R_EARTH
 from fleet.common import SAT_ID0
 from .earth import EarthView
 from .effects import FIRE, SMOKE, SPARK
-from .renderer import (BUTTON, C, FPS, GLOBE, H, OMEGA_E, SLOWMO, SUB, VIEW_BUTTON, VIEWS, W, Renderer, _font,
-                       _rz)
+from .renderer import (BUTTON, C, FPS, GLOBE, H, OMEGA_E, PATH_S, SLOWMO, SUB, VIEW_BUTTON, VIEWS, W, Renderer, _font,
+                       _rz, mouse_pos, open_window, present)
 from .satellite import draw_polys, mesh_polys
 
 PANEL_W = 460
@@ -73,6 +74,7 @@ class FleetRenderer(Renderer):
         self.recorder = None
         self.sprites = {}                # teammates are redrawn every few frames and moved in between
         self.show_map = False
+        self.paths = [deque(maxlen=PATH_S) for _ in range(app.world.n)]   # every satellite's recent path
         self.big_globe = None            # made the first time the large map opens
         self.views = list(VIEWS)
         self.view_choice = 0
@@ -89,14 +91,18 @@ class FleetRenderer(Renderer):
         w = self.app.world
         self.vis_t = w.t if self.app.paused else w.t - w.dt    # the frames of this tick run from t - dt to t
         if self.window is None:
-            pygame.display.set_caption("ORBIT-RL  |  fleet of RL agents with explanations")
-            self.window = pygame.display.set_mode((PANEL_W + W, H))
+            self.window = open_window((PANEL_W + W, H), "ORBIT-RL  |  fleet of RL agents with explanations")
         self._draw_panel()
         if self.app.paused:
             self._frame(1.0, 1 / FPS, 1, 0.0)
             self._show()
         else:
             self._play_tick()
+            for j, path in enumerate(self.paths):     # kept for all, so a newly followed one shows its path at once
+                if self.app.dead[j]:
+                    path.clear()
+                else:
+                    path.append(self.app.world.bases[j].sat[:3].copy())
         self.prev_world = np.array([self.app.world.world_pos(j) for j in range(self.app.world.n)])
 
     def _play_tick(self):
@@ -122,6 +128,12 @@ class FleetRenderer(Renderer):
                 self._show()
         self.prev_sat = env.sat[:3].copy()
 
+    def _history(self):
+        return self.paths[self.app.focus]
+
+    def _path_color(self):
+        return self.app.policies[self.app.focus].color
+
     def _clock_text(self):
         w, t = self.app.world, self.app.world.t
         nxt = [c for c in w.next_conjunctions() if not (self.app.dead[c[1]] or self.app.dead[c[2]])]
@@ -138,7 +150,7 @@ class FleetRenderer(Renderer):
         return self.app.world.frame(self.app.focus, t), self.theta0 + OMEGA_E * t
 
     def _mouse(self):
-        x, y = pygame.mouse.get_pos() if self.window else (-1, -1)
+        x, y = mouse_pos() if self.window else (-1, -1)
         return x - PANEL_W, y
 
     def _show(self):
@@ -153,7 +165,7 @@ class FleetRenderer(Renderer):
         if self.recorder is not None:
             self.recorder.add(self.window)
         pygame.event.pump()
-        pygame.display.flip()
+        present(self.window)
         self.clock.tick(FPS)
 
     # ---------------------------------------------------------------- teammates
@@ -197,9 +209,21 @@ class FleetRenderer(Renderer):
                 continue
             img = self.f_tag.render(name, True, col)
             r = img.get_rect(midbottom=(x, y)).inflate(12, 6)
+            if focus:                                   # how the followed satellite is moving, under its name
+                sat = self.env.sat
+                away, speed = float(np.linalg.norm(sat[:3])), float(np.linalg.norm(sat[3:]))
+                move = (f"{away:.0f} m from its slot, {speed:.1f} m/s" if away >= 1 or speed >= 0.05
+                        else "on station")
+                sub = self.f_tag.render(move, True, INK)
+                r = pygame.Rect(0, 0, max(img.get_width(), sub.get_width()) + 14, img.get_height() + sub.get_height() + 8)
+                r.midbottom = (x, y)
             pygame.draw.rect(self.surf, (8, 14, 26), r, border_radius=6)
             pygame.draw.rect(self.surf, col, r, 2 if focus else 1, border_radius=6)
-            self.surf.blit(img, img.get_rect(center=r.center))
+            if focus:
+                self.surf.blit(img, img.get_rect(midtop=(r.centerx, r.top + 3)))
+                self.surf.blit(sub, sub.get_rect(midbottom=(r.centerx, r.bottom - 4)))
+            else:
+                self.surf.blit(img, img.get_rect(center=r.center))
 
     # ---------------------------------------------------------------- controls
     # ---------------------------------------------------------------- orbit map

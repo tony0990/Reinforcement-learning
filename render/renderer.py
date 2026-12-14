@@ -26,6 +26,8 @@ EARTH_WARP = 4.0       # main view: Earth turns this many times faster than simu
 INSET_WARP = 60.0
 FOV_DEG = 55
 CAM_OFFSET = np.array([12.0, -13.0, 9.0])
+CAM_LAG_M = 1.5           # the camera trails the satellite by at most this much, so it stays in view
+PATH_S = 60               # seconds of the satellite's own path drawn behind it
 LOOK_OFFSET = np.array([0.0, 0.0, -0.8])
 OMEGA_E = 7.2921159e-5
 EARTH_RES = (582, 400)    # W x H aspect, same pixel count (cost) as the old 640 x 360
@@ -51,6 +53,69 @@ C = {
 def _font(size):
     path = pygame.font.match_font("bahnschrift")   # DIN-style engineering face on Windows
     return pygame.font.Font(path, size) if path else pygame.font.SysFont(None, size + 4)
+
+
+def _work_area():
+    """Usable screen size in real pixels (taskbar excluded), and its top-left corner."""
+    try:
+        import ctypes
+        from ctypes import wintypes
+        r = wintypes.RECT()
+        ctypes.windll.user32.SystemParametersInfoW(0x30, 0, ctypes.byref(r), 0)    # SPI_GETWORKAREA
+        return (r.right - r.left, r.bottom - r.top), (r.left, r.top)
+    except (AttributeError, OSError):
+        w, h = pygame.display.get_desktop_sizes()[0]
+        return (w, h - 60), (0, 0)
+
+
+_SHOWN = {"screen": None, "k": 1.0}         # set when the drawing is shrunk onto a smaller window
+
+
+def open_window(size, caption):
+    """Window for a size[0] x size[1] drawing. It opens at 1:1 in real screen pixels; on a screen too
+    small for that, the drawing is made off screen and shrunk to fit (present() does it every frame,
+    and events() hands back mouse positions in drawing pixels either way)."""
+    try:                                       # real pixels: without this Windows enlarges the window
+        import ctypes                          # by its display scaling (125 % = 1740 px drawn 2175 px wide)
+        ctypes.windll.shcore.SetProcessDpiAwareness(2)
+    except (AttributeError, OSError):
+        pass
+    import os
+    os.environ["SDL_VIDEO_CENTERED"] = "1"
+    pygame.display.set_caption(caption)
+    (aw, ah), _ = _work_area()
+    k = min(1.0, aw / size[0], (ah - 40) / size[1])        # 40 px for the title bar
+    if k > 0.995:
+        _SHOWN.update(screen=None, k=1.0)
+        return pygame.display.set_mode(size)
+    # shortcut: CPU shrink each frame (a few ms); only small screens take this path
+    screen = pygame.display.set_mode((int(size[0] * k), int(size[1] * k)))
+    _SHOWN.update(screen=screen, k=k)
+    return pygame.Surface(size)
+
+
+def present(win):
+    """Put the finished frame on the screen."""
+    screen = _SHOWN["screen"]
+    if screen is not None:
+        pygame.transform.smoothscale(win, screen.get_size(), screen)
+    pygame.display.flip()
+
+
+def mouse_pos():
+    x, y = pygame.mouse.get_pos()
+    k = _SHOWN["k"]
+    return int(x / k), int(y / k)
+
+
+def events():
+    """pygame.event.get() with mouse positions in drawing pixels."""
+    k = _SHOWN["k"]
+    out = pygame.event.get()
+    if k == 1.0:
+        return out
+    return [pygame.event.Event(e.type, dict(e.dict, pos=(int(e.pos[0] / k), int(e.pos[1] / k))))
+            if hasattr(e, "pos") else e for e in out]
 
 
 def _fmt_dist(m):
@@ -206,6 +271,7 @@ class Renderer:
         self.shapes: dict[int, tuple] = {}
         self.prev_sat = None
         self.cam_target = self.env.sat[:3].copy()
+        self.hist = deque(maxlen=PATH_S)          # the satellite's position at each past step
         self.explosion = None
         self._set_view(self.views[self.view_choice][1]) if hasattr(self, "cams") else None
         self.last_pulse_step = self.env.pulse_step
@@ -219,11 +285,11 @@ class Renderer:
             if env.collided and self.explosion is None:
                 self._explode(1.0)
             self.prev_sat = env.sat[:3].copy()
+            self.hist.append(self.prev_sat)
             return np.transpose(pygame.surfarray.array3d(self.surf), (1, 0, 2))
 
         if self.window is None:
-            pygame.display.set_caption("ORBIT-RL")
-            self.window = pygame.display.set_mode((W, H))
+            self.window = open_window((W, H), "ORBIT-RL")
         hit = env.collided and self.explosion is None
         a_hit, hitter = self._hit_fraction() if hit else (None, None)
         doomed = hitter if hit else (self._doomed() if env.steps > 0 else None)
@@ -244,6 +310,7 @@ class Renderer:
                 self._frame(a_hit, 1 / FPS, 1)
                 self._show()
         self.prev_sat = env.sat[:3].copy()
+        self.hist.append(self.prev_sat)
 
     def handle_event(self, e):
         """N or the day/night button toggles the lighting; C or the view button cycles the camera.
@@ -298,7 +365,7 @@ class Renderer:
             self.window.fill((0, 0, 0))
         self.window.blit(self.surf, shake)
         pygame.event.pump()
-        pygame.display.flip()
+        present(self.window)
         self.clock.tick(FPS)
 
     def _orbit_at(self, t, warp):
@@ -320,7 +387,12 @@ class Renderer:
 
         prev = self.prev_sat if self.prev_sat is not None else env.sat[:3]
         sat = prev + (env.sat[:3] - prev) * alpha
-        self.cam_target += (self._cam_aim(sat, alpha) - self.cam_target) * min(1.0, 3.0 * dt)
+        aim = self._cam_aim(sat, alpha)
+        self.cam_target += (aim - self.cam_target) * min(1.0, 6.0 * dt)
+        lag = self.cam_target - aim                 # a small lag shows the motion; it never loses the satellite
+        n = float(np.linalg.norm(lag))
+        if n > CAM_LAG_M:
+            self.cam_target = aim + lag * (CAM_LAG_M / n)
         self.cam.pos = self.cam_target + self.cam.offset
 
         A, theta = self._orbit_frame(EARTH_WARP)
@@ -346,6 +418,7 @@ class Renderer:
         sat_z = float(self.cam.to_cam(sat)[2])
         self._draw_others(alpha, sat, sun, sun_on, fill, dt * frames * scale)
         self._draw_trails()
+        self._draw_path(sat)
         self.markers, self.labels, self.late = [], [], []
         far = [it for it in items if it[1][2] >= sat_z]
         near = [it for it in items if it[1][2] < sat_z]
@@ -384,6 +457,48 @@ class Renderer:
         self._draw_radar(sat, alpha, worst)
         self._draw_globe(sun)
         self._draw_hud(worst)
+
+    def _history(self):
+        """Past positions of the followed satellite, oldest first (Hill frame, m)."""
+        return self.hist
+
+    def _path_color(self):
+        return C["satellite"]
+
+    def _draw_path(self, sat):
+        """Where the satellite has been in the last minute and where its station (home slot) is,
+        on the same compressed scale as the threats, so you see how it moves while the camera follows it."""
+        if self.explosion is not None:
+            return
+        col = np.array(self._path_color(), float)
+        hist = list(self._history())
+        if hist and np.linalg.norm(hist[-1] - sat) > 1e-3:
+            hist.append(sat)
+        if len(hist) >= 2:
+            vis = sat + compress(np.array(hist) - sat)
+            pc = self.cam.to_cam(vis)
+            sp = self.cam.project(pc)
+            n = len(vis)
+            for i in range(1, n):
+                if pc[i, 2] > 0.5 and pc[i - 1, 2] > 0.5:
+                    k = i / n
+                    pygame.draw.line(self.surf, (col * (0.25 + 0.75 * k)).astype(int), sp[i - 1], sp[i], 3 if k > 0.6 else 2)
+        away = float(np.linalg.norm(sat))
+        if away < 3.0:
+            return
+        home = sat + compress(-sat)
+        pc = self.cam.to_cam(home)
+        if pc[2] < 0.5:
+            return
+        x, y = self.cam.project(pc)
+        if not (-50 < x < W + 50 and -50 < y < H + 50):
+            return
+        r = max(5, int(self.cam.f * 0.6 / pc[2]))
+        pygame.draw.circle(self.surf, col.astype(int), (int(x), int(y)), r, 2)
+        pygame.draw.line(self.surf, col.astype(int), (x - r - 5, y), (x + r + 5, y), 1)
+        pygame.draw.line(self.surf, col.astype(int), (x, y - r - 5), (x, y + r + 5), 1)
+        img = self.f_small.render("home slot", True, col.astype(int))
+        self.surf.blit(img, img.get_rect(midleft=(x + r + 10, y)))
 
     def _cam_aim(self, sat, alpha):
         """Point the camera keeps centred (the followed satellite)."""
@@ -889,7 +1004,7 @@ class Renderer:
 
     def _mouse(self):
         """Mouse position in main-view coordinates."""
-        return pygame.mouse.get_pos() if pygame.display.get_init() and self.window else (-1, -1)
+        return mouse_pos() if pygame.display.get_init() and self.window else (-1, -1)
 
     def _draw_view_button(self, hover):
         s, r = self.surf, VIEW_BUTTON

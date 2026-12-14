@@ -41,7 +41,7 @@ from agents.runtime import POLICY_DIR, available, load_policy
 from fleet.common import FLEET_CONFIG
 from fleet.world import FleetWorld
 from render.fleet_view import AMBER, DIM, GOOD, ROSE, FleetRenderer
-from render.renderer import impact_unavoidable
+from render.renderer import events, impact_unavoidable
 from xai.explain import explain
 
 RESPAWN_S = 5
@@ -90,6 +90,8 @@ class FleetApp:
                   "B: meteor storm. The < > buttons, Left / Right or Tab: switch satellite. O: orbit map. P pause, V record.", DIM)
         if self.renderer:
             self.renderer.prev_world = None
+            for path in self.renderer.paths:
+                path.clear()
             self.renderer.set_focus(self.focus)
 
     def note(self, text, color=DIM, ink=None):
@@ -305,7 +307,7 @@ class FleetApp:
         t0 = time.time()
         running = True
         while running:
-            for e in pygame.event.get():
+            for e in events():
                 running = self.handle(e) and running
             if not running:
                 break
