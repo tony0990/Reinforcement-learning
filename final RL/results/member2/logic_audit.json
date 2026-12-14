@@ -1,0 +1,466 @@
+{
+  "probability_check": {
+    "n": 300000,
+    "calculated": 0.16398923564970713,
+    "monte_carlo": 0.16478666666666666,
+    "standard_error": 0.0006773281360255544
+  },
+  "cw_model_check": {
+    "status": "safe",
+    "action": [
+      0.0,
+      0.0,
+      0.0,
+      -1.0
+    ],
+    "linear_predicted_miss_m": 7.0,
+    "actual_cw_coasting_miss_m": 4.068541150177609,
+    "actual_collision": true,
+    "scope": "Counterexample to treating linear-model safe as a guarantee under CW dynamics"
+  },
+  "cases": [
+    {
+      "config": "{'max_steps': 12, 'threats': {'rate_per_step': 0}}",
+      "seed": 3,
+      "collision": true,
+      "steps": 10,
+      "colliders": [
+        {
+          "id": 1,
+          "true_swept_miss_m": 0.0,
+          "detected_at": {
+            "time": 1.0,
+            "nominal_tca_s": 9.0
+          },
+          "tracked_before": true,
+          "final_estimate": {
+            "tca_s": 0.9991189031352591,
+            "miss_m": 0.06347153871267601,
+            "pc": 0.9999999999999981,
+            "position_error_m": 0.06300810488741454
+          }
+        }
+      ],
+      "last_steps": [
+        {
+          "step": 5,
+          "action": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "status": "disabled",
+          "risk_before": 0.0,
+          "risk_after": 0.0,
+          "fuel_kg": 10.0
+        },
+        {
+          "step": 6,
+          "action": [
+            0.0,
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "status": "disabled",
+          "risk_before": 0.0,
+          "risk_after": 0.0,
+          "fuel_kg": 10.0
+        },
+        {
+          "step": 7,
+          "action": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "status": "disabled",
+          "risk_before": 0.0,
+          "risk_after": 0.0,
+          "fuel_kg": 10.0
+        },
+        {
+          "step": 8,
+          "action": [
+            0.0,
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "status": "disabled",
+          "risk_before": 0.0,
+          "risk_after": 0.0,
+          "fuel_kg": 10.0
+        },
+        {
+          "step": 9,
+          "action": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "status": "disabled",
+          "risk_before": 0.0,
+          "risk_after": 0.0,
+          "fuel_kg": 10.0
+        },
+        {
+          "step": 10,
+          "action": [
+            0.0,
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "status": "disabled",
+          "risk_before": 0.0,
+          "risk_after": 0.0,
+          "fuel_kg": 10.0
+        }
+      ]
+    },
+    {
+      "config": "{'max_steps': 12, 'threats': {'rate_per_step': 0}}",
+      "seed": 3,
+      "collision": false,
+      "steps": 12,
+      "interventions": 1,
+      "dv_mps": 0.7071067811865476
+    },
+    {
+      "config": "configs/easy.yaml",
+      "seed": 100000,
+      "collision": false,
+      "steps": 300,
+      "interventions": 1,
+      "dv_mps": 1.4142135623730951
+    },
+    {
+      "config": "configs/default.yaml",
+      "seed": 100002,
+      "collision": true,
+      "steps": 557,
+      "colliders": [
+        {
+          "id": 27,
+          "true_swept_miss_m": 4.823986336241487,
+          "detected_at": {
+            "time": 555.0,
+            "nominal_tca_s": 1.99997432950114
+          },
+          "tracked_before": true,
+          "final_estimate": {
+            "tca_s": 1.000216538964304,
+            "miss_m": 15.397390415954618,
+            "pc": 0.012047911521226659,
+            "position_error_m": 11.246803507717356
+          }
+        }
+      ],
+      "last_steps": [
+        {
+          "step": 552,
+          "action": [
+            0.0,
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "status": "safe",
+          "risk_before": 0.0,
+          "risk_after": 0.0,
+          "fuel_kg": 8.854378535451746
+        },
+        {
+          "step": 553,
+          "action": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "status": "safe",
+          "risk_before": 0.0,
+          "risk_after": 0.0,
+          "fuel_kg": 8.854378535451746
+        },
+        {
+          "step": 554,
+          "action": [
+            0.0,
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "status": "safe",
+          "risk_before": 0.0,
+          "risk_after": 0.0,
+          "fuel_kg": 8.854378535451746
+        },
+        {
+          "step": 555,
+          "action": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "status": "safe",
+          "risk_before": 0.0,
+          "risk_after": 0.0,
+          "fuel_kg": 8.854378535451746
+        },
+        {
+          "step": 556,
+          "action": [
+            -1.0,
+            1.0,
+            -1.0,
+            -1.0
+          ],
+          "status": "best_effort",
+          "risk_before": 0.09527853712141421,
+          "risk_after": 0.026506667751878304,
+          "fuel_kg": 8.767023316711635
+        },
+        {
+          "step": 557,
+          "action": [
+            -1.0,
+            1.0,
+            -1.0,
+            1.0
+          ],
+          "status": "best_effort",
+          "risk_before": 0.02662054063291574,
+          "risk_after": 0.012047911521226659,
+          "fuel_kg": 8.679738200197486
+        }
+      ]
+    },
+    {
+      "config": "configs/default.yaml",
+      "seed": 100003,
+      "collision": true,
+      "steps": 90,
+      "colliders": [
+        {
+          "id": 21,
+          "true_swept_miss_m": 3.9296234503094336,
+          "detected_at": {
+            "time": 89.0,
+            "nominal_tca_s": 1.0000138572779973
+          },
+          "tracked_before": true,
+          "final_estimate": {
+            "tca_s": 1.000154312817497,
+            "miss_m": 7.131298421754425,
+            "pc": 0.2142284254280942,
+            "position_error_m": 6.275631744088841
+          }
+        }
+      ],
+      "last_steps": [
+        {
+          "step": 85,
+          "action": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "status": "safe",
+          "risk_before": 0.0,
+          "risk_after": 0.0,
+          "fuel_kg": 9.076642080715803
+        },
+        {
+          "step": 86,
+          "action": [
+            0.0,
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "status": "safe",
+          "risk_before": 0.0,
+          "risk_after": 0.0,
+          "fuel_kg": 9.076642080715803
+        },
+        {
+          "step": 87,
+          "action": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "status": "safe",
+          "risk_before": 0.0,
+          "risk_after": 0.0,
+          "fuel_kg": 9.076642080715803
+        },
+        {
+          "step": 88,
+          "action": [
+            0.0,
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "status": "safe",
+          "risk_before": 0.0,
+          "risk_after": 0.0,
+          "fuel_kg": 9.076642080715803
+        },
+        {
+          "step": 89,
+          "action": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "status": "safe",
+          "risk_before": 0.0,
+          "risk_after": 0.0,
+          "fuel_kg": 9.076642080715803
+        },
+        {
+          "step": 90,
+          "action": [
+            1.0,
+            1.0,
+            -1.0,
+            -1.0
+          ],
+          "status": "best_effort",
+          "risk_before": 0.2816048098963786,
+          "risk_after": 0.2142284254280942,
+          "fuel_kg": 8.989108496338263
+        }
+      ]
+    },
+    {
+      "config": "configs/attack.yaml",
+      "seed": 100000,
+      "collision": true,
+      "steps": 57,
+      "colliders": [
+        {
+          "id": 24,
+          "true_swept_miss_m": 2.003551741423069,
+          "detected_at": {
+            "time": 57.0,
+            "nominal_tca_s": 1.1399060168511706e-05
+          },
+          "tracked_before": false,
+          "final_estimate": null
+        },
+        {
+          "id": 25,
+          "true_swept_miss_m": 1.4597624381771412,
+          "detected_at": {
+            "time": 57.0,
+            "nominal_tca_s": 1.1799970629431481e-05
+          },
+          "tracked_before": false,
+          "final_estimate": null
+        },
+        {
+          "id": 26,
+          "true_swept_miss_m": 1.933400343997114,
+          "detected_at": {
+            "time": 57.0,
+            "nominal_tca_s": 2.09485850048514e-05
+          },
+          "tracked_before": false,
+          "final_estimate": null
+        }
+      ],
+      "last_steps": [
+        {
+          "step": 52,
+          "action": [
+            0.0,
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "status": "safe",
+          "risk_before": 1.772987245672641e-05,
+          "risk_after": 1.772987245672641e-05,
+          "fuel_kg": 8.945368049685161
+        },
+        {
+          "step": 53,
+          "action": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "status": "safe",
+          "risk_before": 1.8031461501321906e-05,
+          "risk_after": 1.8031461501321906e-05,
+          "fuel_kg": 8.945368049685161
+        },
+        {
+          "step": 54,
+          "action": [
+            0.0,
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "status": "safe",
+          "risk_before": 8.57530074775019e-12,
+          "risk_after": 8.57530074775019e-12,
+          "fuel_kg": 8.945368049685161
+        },
+        {
+          "step": 55,
+          "action": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "status": "safe",
+          "risk_before": 8.680402357296625e-12,
+          "risk_after": 8.680402357296625e-12,
+          "fuel_kg": 8.945368049685161
+        },
+        {
+          "step": 56,
+          "action": [
+            0.0,
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "status": "safe",
+          "risk_before": 4.1640069957410484e-16,
+          "risk_after": 4.1640069957410484e-16,
+          "fuel_kg": 8.945368049685161
+        },
+        {
+          "step": 57,
+          "action": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "status": "safe",
+          "risk_before": 0.0,
+          "risk_after": 0.0,
+          "fuel_kg": 8.945368049685161
+        }
+      ]
+    }
+  ]
+}

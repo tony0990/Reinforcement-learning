@@ -1,0 +1,20 @@
+# Member 3 reward weights.  Can be merged under the `reward:` key of Member 1's env YAML.
+reward:
+  w_survival: 0.05
+  w_terminal_survival: 10.0
+  w_collision: 100.0
+  w_early_termination: 100.0
+  w_fuel: 0.2
+  dv_ref: 0.1
+  w_maneuver: 0.02
+  dv_eps: 0.0001
+  w_close: 0.5
+  d_hard: 15.0
+  d_safe: 150.0
+  close_exponent: 2.0
+  w_station: 0.3
+  station_sigma: 100.0
+  station_gate: true
+  w_pulse: 0.02
+  default_pulse_energy: 1.0
+  reward_clip: 1000.0

@@ -1,0 +1,192 @@
+{
+  "seeds": [
+    1100,
+    1101,
+    1102,
+    1103,
+    1104,
+    1105
+  ],
+  "profiles": {
+    "baseline": {
+      "period": 2,
+      "energy": 10.0,
+      "preventive": false
+    },
+    "pulse_every_step": {
+      "period": 1,
+      "energy": 10.0,
+      "preventive": false
+    },
+    "preventive_10J": {
+      "period": 1,
+      "energy": 10.0,
+      "preventive": true
+    },
+    "power_40J": {
+      "period": 1,
+      "energy": 40.0,
+      "preventive": false
+    },
+    "preventive_40J": {
+      "period": 1,
+      "energy": 40.0,
+      "preventive": true
+    },
+    "power_160J": {
+      "period": 1,
+      "energy": 160.0,
+      "preventive": false
+    },
+    "preventive_160J": {
+      "period": 1,
+      "energy": 160.0,
+      "preventive": true
+    }
+  },
+  "sensor_profiles": {
+    "baseline": {
+      "range_m": 800000.0,
+      "fov_deg": 360.0,
+      "boresight": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "reference_range_m": 200000.0,
+      "reference_radius_m": 0.01,
+      "reference_probability": 0.9,
+      "position_noise_m": 5.0,
+      "velocity_noise_mps": 0.1,
+      "pulse_energy_j": 10.0
+    },
+    "pulse_every_step": {
+      "range_m": 800000.0,
+      "fov_deg": 360.0,
+      "boresight": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "reference_range_m": 200000.0,
+      "reference_radius_m": 0.01,
+      "reference_probability": 0.9,
+      "position_noise_m": 5.0,
+      "velocity_noise_mps": 0.1,
+      "pulse_energy_j": 10.0
+    },
+    "preventive_10J": {
+      "range_m": 800000.0,
+      "fov_deg": 360.0,
+      "boresight": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "reference_range_m": 200000.0,
+      "reference_radius_m": 0.01,
+      "reference_probability": 0.9,
+      "position_noise_m": 5.0,
+      "velocity_noise_mps": 0.1,
+      "pulse_energy_j": 10.0
+    },
+    "power_40J": {
+      "range_m": 800000.0,
+      "fov_deg": 360.0,
+      "boresight": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "reference_range_m": 282842.71247461904,
+      "reference_radius_m": 0.01,
+      "reference_probability": 0.9,
+      "position_noise_m": 5.0,
+      "velocity_noise_mps": 0.1,
+      "pulse_energy_j": 40.0
+    },
+    "preventive_40J": {
+      "range_m": 800000.0,
+      "fov_deg": 360.0,
+      "boresight": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "reference_range_m": 282842.71247461904,
+      "reference_radius_m": 0.01,
+      "reference_probability": 0.9,
+      "position_noise_m": 5.0,
+      "velocity_noise_mps": 0.1,
+      "pulse_energy_j": 40.0
+    },
+    "power_160J": {
+      "range_m": 800000.0,
+      "fov_deg": 360.0,
+      "boresight": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "reference_range_m": 400000.0,
+      "reference_radius_m": 0.01,
+      "reference_probability": 0.9,
+      "position_noise_m": 5.0,
+      "velocity_noise_mps": 0.1,
+      "pulse_energy_j": 160.0
+    },
+    "preventive_160J": {
+      "range_m": 800000.0,
+      "fov_deg": 360.0,
+      "boresight": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "reference_range_m": 400000.0,
+      "reference_radius_m": 0.01,
+      "reference_probability": 0.9,
+      "position_noise_m": 5.0,
+      "velocity_noise_mps": 0.1,
+      "pulse_energy_j": 160.0
+    }
+  },
+  "env": {
+    "dt": 1.0,
+    "max_steps": 600,
+    "altitude_km": 500,
+    "inclination_deg": 51.6,
+    "sat_radius_m": 5.0,
+    "dry_mass_kg": 100,
+    "fuel_kg": 10,
+    "isp_s": 220,
+    "max_dv_per_step": 1.0,
+    "sensor_range_m": 800000,
+    "threat_slots": 8,
+    "safety_ellipsoid_m": [
+      200,
+      1000,
+      200
+    ],
+    "threats": {
+      "rate_per_step": 0.05,
+      "warning_time_s": 10,
+      "attack_fraction": 0.25,
+      "attack_miss_m": 3,
+      "miss_sigma_m": 200,
+      "meteoroid_fraction": 0.2,
+      "debris_speed_kms": [
+        7,
+        15
+      ],
+      "meteoroid_speed_kms": [
+        11,
+        72
+      ],
+      "shower_prob": 0.1,
+      "shower_rate_mult": 6,
+      "shower_cone_deg": 5
+    }
+  },
+  "stage": "development"
+}

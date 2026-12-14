@@ -1,0 +1,1 @@
+{"algo": "sac", "name": "SAC", "steps_done": 800000, "budget": 800000, "seconds": 7273.972717523575, "n_envs": 4, "kind": "continuous", "early_stopped": false, "resumed": 1}

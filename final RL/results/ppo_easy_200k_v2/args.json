@@ -1,0 +1,33 @@
+{
+  "algo": "ppo",
+  "config": "configs/easy.yaml",
+  "eval_config": "configs/easy.yaml",
+  "curriculum": false,
+  "curriculum_file": null,
+  "schedule": "adaptive",
+  "total_timesteps": 200000,
+  "n_envs": 8,
+  "vec": "dummy",
+  "seed": 0,
+  "device": "auto",
+  "eval_freq": 20000,
+  "eval_episodes": 50,
+  "out": "runs",
+  "run_name": "ppo_easy_200k_v2",
+  "reward": "member3",
+  "sensor": null,
+  "tracker": null,
+  "shield": null,
+  "reward_kwargs": null,
+  "sensor_kwargs": null,
+  "tracker_kwargs": null,
+  "shield_kwargs": null,
+  "extra_path": [
+    "orbit_rl_member3_repo_branch"
+  ],
+  "burn_gate": true,
+  "threat_features": true,
+  "gate_radius": 50.0,
+  "gate_horizon": 20.0,
+  "lr": null
+}

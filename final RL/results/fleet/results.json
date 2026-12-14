@@ -1,0 +1,534 @@
+{
+ "single": [
+  {
+   "key": "qlearning",
+   "name": "Q-learning",
+   "survival_rate": 0.65,
+   "survival_lo": 0.5236238380947751,
+   "survival_hi": 0.7583239827618451,
+   "collisions_per_1000": 6.599622878692646,
+   "dv_mean": 75.12093954837272,
+   "unnecessary_rate": 0.05048616305160808,
+   "pulses_mean": 160.3,
+   "miss_median": 22.409612284899502,
+   "train_steps": 3546250.0,
+   "train_hours": 0.5820494019985198,
+   "precision": 0.949513836948392,
+   "recall": 0.4652313330279432,
+   "latency_ms": 0.012144624520040044,
+   "mean_return": -78.24090854625632,
+   "std_return": 95.96699400642989,
+   "mean_length": 481.2,
+   "episodes": 60
+  },
+  {
+   "key": "sarsa",
+   "name": "SARSA",
+   "survival_rate": 0.6666666666666666,
+   "survival_lo": 0.540566298666634,
+   "survival_hi": 0.7727090578407216,
+   "collisions_per_1000": 5.884083553986467,
+   "dv_mean": 121.42927288170628,
+   "unnecessary_rate": 0.17774936061381075,
+   "pulses_mean": 165.58333333333334,
+   "miss_median": 27.93794642402867,
+   "train_steps": 3966017.0,
+   "train_hours": 0.661560684243838,
+   "precision": 0.8222506393861893,
+   "recall": 0.9089623975120158,
+   "latency_ms": 0.012719584265446691,
+   "mean_return": -94.72235199362645,
+   "std_return": 92.06046647815037,
+   "mean_length": 497.0833333333333,
+   "episodes": 60
+  },
+  {
+   "key": "dqn",
+   "name": "DQN",
+   "survival_rate": 0.5166666666666667,
+   "survival_lo": 0.39307594850843575,
+   "survival_hi": 0.6382515871422999,
+   "collisions_per_1000": 10.889973713856552,
+   "dv_mean": 75.08963644085296,
+   "unnecessary_rate": 0.14344425294975474,
+   "pulses_mean": 145.66666666666666,
+   "miss_median": 27.058064682768745,
+   "train_steps": 3000000,
+   "train_hours": 1.3844352718194326,
+   "precision": 0.8565557470502453,
+   "recall": 0.71,
+   "latency_ms": 0.3509238116218518,
+   "mean_return": -87.64126225052831,
+   "std_return": 75.81838010677416,
+   "mean_length": 424.93333333333334,
+   "episodes": 60
+  },
+  {
+   "key": "a2c",
+   "name": "A2C",
+   "survival_rate": 0.5833333333333334,
+   "survival_lo": 0.45727854313239624,
+   "survival_hi": 0.6993591351212818,
+   "collisions_per_1000": 7.108330963889679,
+   "dv_mean": 176.13709729683129,
+   "unnecessary_rate": 0.44707970313004197,
+   "pulses_mean": 154.45,
+   "miss_median": 59.699685745788436,
+   "train_steps": 3500000,
+   "train_hours": 1.2004524466726516,
+   "precision": 0.552920296869958,
+   "recall": 0.4901315789473684,
+   "latency_ms": 0.3595700340861369,
+   "mean_return": -110.4167806654661,
+   "std_return": 72.07187347651504,
+   "mean_length": 463.75,
+   "episodes": 60
+  },
+  {
+   "key": "ppo",
+   "name": "PPO",
+   "survival_rate": 0.6333333333333333,
+   "survival_lo": 0.5068276736679673,
+   "survival_hi": 0.7437926115379172,
+   "collisions_per_1000": 6.4954236787717745,
+   "dv_mean": 183.06493916693296,
+   "unnecessary_rate": 0.4674051438757321,
+   "pulses_mean": 164.06666666666666,
+   "miss_median": 57.46703660944758,
+   "train_steps": 2300000,
+   "train_hours": 0.9308076898256937,
+   "precision": 0.5325948561242679,
+   "recall": 0.6541047693510555,
+   "latency_ms": 0.3531076061333779,
+   "mean_return": -105.15415306634905,
+   "std_return": 77.76074276720622,
+   "mean_length": 492.5833333333333,
+   "episodes": 60
+  },
+  {
+   "key": "rppo",
+   "name": "Recurrent PPO",
+   "survival_rate": 0.6,
+   "survival_lo": 0.47365824394206846,
+   "survival_hi": 0.714306969962345,
+   "collisions_per_1000": 7.083825265643448,
+   "dv_mean": 187.86773879081966,
+   "unnecessary_rate": 0.45312114483098936,
+   "pulses_mean": 163.98333333333332,
+   "miss_median": 56.359948205276346,
+   "train_steps": 2000896,
+   "train_hours": 2.731780294908418,
+   "precision": 0.5468788551690106,
+   "recall": 0.6859043787714684,
+   "latency_ms": 0.8443372381568087,
+   "mean_return": -110.19196289776981,
+   "std_return": 81.45413660429891,
+   "mean_length": 492.4166666666667,
+   "episodes": 60
+  },
+  {
+   "key": "sac",
+   "name": "SAC",
+   "survival_rate": 0.5166666666666667,
+   "survival_lo": 0.39307594850843575,
+   "survival_hi": 0.6382515871422999,
+   "collisions_per_1000": 11.005692599620494,
+   "dv_mean": 169.91656972534892,
+   "unnecessary_rate": 0.4323777403035413,
+   "pulses_mean": 147.43333333333334,
+   "miss_median": 51.869978477074376,
+   "train_steps": 800000,
+   "train_hours": 2.020547977089882,
+   "precision": 0.5676222596964586,
+   "recall": 0.9016071428571428,
+   "latency_ms": 0.3570649629326276,
+   "mean_return": -108.76861093404308,
+   "std_return": 74.0062004833683,
+   "mean_length": 442.81666666666666,
+   "episodes": 60
+  },
+  {
+   "key": "marl",
+   "name": "MAPPO",
+   "survival_rate": 0.75,
+   "survival_lo": 0.6276768905451521,
+   "survival_hi": 0.8422361442158816,
+   "collisions_per_1000": 3.8769707934866893,
+   "dv_mean": 182.83854783503332,
+   "unnecessary_rate": 0.45818692902319047,
+   "pulses_mean": 172.28333333333333,
+   "miss_median": 55.536341912672874,
+   "train_steps": 1511424,
+   "train_hours": 0.5909269834227032,
+   "precision": 0.5418130709768095,
+   "recall": 0.6191113490364025,
+   "latency_ms": 0.3585777444798696,
+   "mean_return": -98.36914276209488,
+   "std_return": 80.92648507857098,
+   "mean_length": 517.1,
+   "episodes": 60
+  },
+  {
+   "key": "rule",
+   "name": "Rule-based",
+   "survival_rate": 0.6833333333333333,
+   "survival_lo": 0.5576599505698345,
+   "survival_hi": 0.7869429415882567,
+   "collisions_per_1000": 4.949205522271424,
+   "dv_mean": 139.52134365585462,
+   "unnecessary_rate": 0.3986266294227188,
+   "pulses_mean": 259.3666666666667,
+   "miss_median": 35.30823416239047,
+   "train_steps": NaN,
+   "train_hours": NaN,
+   "precision": 0.6013733705772812,
+   "recall": 0.7446317913243983,
+   "latency_ms": 6.918668034586678,
+   "mean_return": -94.3328930299531,
+   "std_return": 103.6128133480186,
+   "mean_length": 518.6333333333333,
+   "episodes": 60
+  },
+  {
+   "key": "idle",
+   "name": "Never manoeuvre",
+   "survival_rate": 0.0,
+   "survival_lo": 0.0,
+   "survival_hi": 0.06017393047793289,
+   "collisions_per_1000": 338.9830508474576,
+   "dv_mean": 0.0,
+   "unnecessary_rate": NaN,
+   "pulses_mean": 10.666666666666666,
+   "miss_median": 2.5843964078802446,
+   "train_steps": NaN,
+   "train_hours": NaN,
+   "precision": NaN,
+   "recall": 0.0,
+   "latency_ms": 0.0005421530638753785,
+   "mean_return": -99.14632930021803,
+   "std_return": 1.804193932004939,
+   "mean_length": 32.81666666666667,
+   "episodes": 60
+  },
+  {
+   "key": "random",
+   "name": "Random",
+   "survival_rate": 0.016666666666666666,
+   "survival_lo": 0.002948083860873682,
+   "survival_hi": 0.08855338226779477,
+   "collisions_per_1000": 52.21238938053097,
+   "dv_mean": 66.20336413987756,
+   "unnecessary_rate": 0.13924963924963926,
+   "pulses_mean": 59.016666666666666,
+   "miss_median": 23.80525333719931,
+   "train_steps": NaN,
+   "train_hours": NaN,
+   "precision": 0.8607503607503607,
+   "recall": 0.9264820088014496,
+   "latency_ms": 0.003579816154479548,
+   "mean_return": -125.89834146071495,
+   "std_return": 30.23227174129693,
+   "mean_length": 177.7,
+   "episodes": 60
+  }
+ ],
+ "fleet": {
+  "scenarios": {
+   "All agents, shared sensing + right of way": {
+    "agents": [
+     "qlearning",
+     "sarsa",
+     "dqn",
+     "a2c",
+     "ppo",
+     "rppo",
+     "sac",
+     "marl"
+    ],
+    "shared": true,
+    "right_of_way": true,
+    "debris": true,
+    "collisions": 165,
+    "collisions_per_hour": 4.342105263157895,
+    "crossings": 7,
+    "crossing_collisions": 0,
+    "crossing_collision_rate": 0.0,
+    "dodges": 5209,
+    "dv_per_hour": 760.5092737622906,
+    "hold_dv_per_hour": 96.25431689714632,
+    "sat_hours": 38.0,
+    "per_agent": {
+     "qlearning": {
+      "collisions": 14,
+      "dodges": 654,
+      "dv": 2146.689931855776
+     },
+     "sarsa": {
+      "collisions": 17,
+      "dodges": 514,
+      "dv": 2881.8691187071213
+     },
+     "dqn": {
+      "collisions": 21,
+      "dodges": 674,
+      "dv": 2573.0049940546432
+     },
+     "a2c": {
+      "collisions": 18,
+      "dodges": 505,
+      "dv": 3399.695942259432
+     },
+     "ppo": {
+      "collisions": 19,
+      "dodges": 678,
+      "dv": 3952.9188196333553
+     },
+     "rppo": {
+      "collisions": 29,
+      "dodges": 529,
+      "dv": 4937.705637855886
+     },
+     "sac": {
+      "collisions": 31,
+      "dodges": 707,
+      "dv": 5553.543646547182
+     },
+     "marl": {
+      "collisions": 16,
+      "dodges": 948,
+      "dv": 3453.9243120536494
+     }
+    }
+   },
+   "4x MAPPO (cooperative)": {
+    "agents": [
+     "marl",
+     "marl",
+     "marl",
+     "marl"
+    ],
+    "shared": true,
+    "right_of_way": true,
+    "debris": true,
+    "collisions": 65,
+    "collisions_per_hour": 3.4210526315789473,
+    "crossings": 3,
+    "crossing_collisions": 0,
+    "crossing_collision_rate": 0.0,
+    "dodges": 3142,
+    "dv_per_hour": 701.1726988016409,
+    "hold_dv_per_hour": 72.81575213920115,
+    "sat_hours": 19.0
+   },
+   "4x MAPPO, no shared sensing": {
+    "agents": [
+     "marl",
+     "marl",
+     "marl",
+     "marl"
+    ],
+    "shared": false,
+    "right_of_way": true,
+    "debris": true,
+    "collisions": 68,
+    "collisions_per_hour": 3.5789473684210527,
+    "crossings": 3,
+    "crossing_collisions": 0,
+    "crossing_collision_rate": 0.0,
+    "dodges": 2617,
+    "dv_per_hour": 726.0194983052235,
+    "hold_dv_per_hour": 78.03695358855622,
+    "sat_hours": 19.0
+   },
+   "4x MAPPO, no right of way": {
+    "agents": [
+     "marl",
+     "marl",
+     "marl",
+     "marl"
+    ],
+    "shared": true,
+    "right_of_way": false,
+    "debris": true,
+    "collisions": 65,
+    "collisions_per_hour": 3.4210526315789473,
+    "crossings": 3,
+    "crossing_collisions": 0,
+    "crossing_collision_rate": 0.0,
+    "dodges": 3142,
+    "dv_per_hour": 701.1726988016409,
+    "hold_dv_per_hour": 72.81575213920115,
+    "sat_hours": 19.0
+   },
+   "4x PPO (independent)": {
+    "agents": [
+     "ppo",
+     "ppo",
+     "ppo",
+     "ppo"
+    ],
+    "shared": true,
+    "right_of_way": true,
+    "debris": true,
+    "collisions": 71,
+    "collisions_per_hour": 3.736842105263158,
+    "crossings": 5,
+    "crossing_collisions": 0,
+    "crossing_collision_rate": 0.0,
+    "dodges": 3064,
+    "dv_per_hour": 767.4835882098787,
+    "hold_dv_per_hour": 80.4686741330575,
+    "sat_hours": 19.0
+   },
+   "4x coasting, no debris, right of way": {
+    "agents": [
+     "idle",
+     "idle",
+     "idle",
+     "idle"
+    ],
+    "shared": true,
+    "right_of_way": true,
+    "debris": false,
+    "collisions": 0,
+    "collisions_per_hour": 0.0,
+    "crossings": 18,
+    "crossing_collisions": 0,
+    "crossing_collision_rate": 0.0,
+    "dodges": 0,
+    "dv_per_hour": 5.7894736842105265,
+    "hold_dv_per_hour": 7.748022194166004,
+    "sat_hours": 19.0
+   },
+   "4x coasting, no debris, no right of way": {
+    "agents": [
+     "idle",
+     "idle",
+     "idle",
+     "idle"
+    ],
+    "shared": true,
+    "right_of_way": false,
+    "debris": false,
+    "collisions": 36,
+    "collisions_per_hour": 1.894736842105263,
+    "crossings": 18,
+    "crossing_collisions": 18,
+    "crossing_collision_rate": 1.0,
+    "dodges": 0,
+    "dv_per_hour": 0.0,
+    "hold_dv_per_hour": 0.0,
+    "sat_hours": 19.0
+   }
+  }
+ },
+ "surrogate": {
+  "qlearning": {
+   "r2": 0.8706798441514785,
+   "mae": 0.09199313947007622
+  },
+  "sarsa": {
+   "r2": 0.3677856522134657,
+   "mae": 0.1094075679215761
+  },
+  "dqn": {
+   "r2": 0.2462833944929551,
+   "mae": 0.27664482634281007
+  },
+  "a2c": {
+   "r2": 0.02476066246861852,
+   "mae": 0.04944755939330199
+  },
+  "ppo": {
+   "r2": 0.050990617744594124,
+   "mae": 0.20682762306840577
+  },
+  "rppo": {
+   "r2": 0.0871567771781473,
+   "mae": 0.19255795822240543
+  },
+  "sac": {
+   "r2": 0.19806174944321497,
+   "mae": 0.24200024417093238
+  },
+  "marl": {
+   "r2": 0.08482644880355839,
+   "mae": 0.23110107743100958
+  }
+ },
+ "shap": {
+  "qlearning": {
+   "fuel": 0.03185064935064935,
+   "other objects": 0.3314216645216644,
+   "own position": 0.0,
+   "own velocity": 0.0,
+   "nearest object": 0.3411449163449163,
+   "2nd object": 0.2955827697827698
+  },
+  "sarsa": {
+   "nearest object": 0.5617407116692832,
+   "own position": 0.0,
+   "own velocity": 0.0,
+   "fuel": 0.0031122448979591846,
+   "other objects": 0.22995735217163787,
+   "2nd object": 0.20518969126111983
+  },
+  "dqn": {
+   "nearest object": 0.40821606135178623,
+   "own position": 0.06562296103598893,
+   "own velocity": 0.058703058174847084,
+   "fuel": 0.05217558777534854,
+   "other objects": 0.22654136163672972,
+   "2nd object": 0.18874097002529955
+  },
+  "a2c": {
+   "nearest object": 0.4677207179264738,
+   "own position": 0.004203625166219679,
+   "own velocity": 0.002215813474917894,
+   "fuel": 0.003021650733042451,
+   "other objects": 0.25507515423793015,
+   "2nd object": 0.26776303846141586
+  },
+  "ppo": {
+   "nearest object": 0.4521315210921052,
+   "own velocity": 0.026418866028490917,
+   "fuel": 0.014702583977236078,
+   "own position": 0.013910785508368615,
+   "2nd object": 0.22840763237891115,
+   "other objects": 0.2644286110148882
+  },
+  "rppo": {
+   "nearest object": 0.5593102736526533,
+   "own position": 0.0024532078701627277,
+   "fuel": 0.002768945627053937,
+   "own velocity": 0.006631108644054034,
+   "2nd object": 0.22657053465371182,
+   "other objects": 0.20226592955236386
+  },
+  "sac": {
+   "nearest object": 0.4932221360730471,
+   "fuel": 0.041788718380577704,
+   "own velocity": 0.04856636613583929,
+   "own position": 0.030948889559432455,
+   "other objects": 0.18147124523547326,
+   "2nd object": 0.2040026446156303
+  },
+  "marl": {
+   "nearest object": 0.4954358733921894,
+   "own velocity": 0.03099867949330771,
+   "own position": 0.02497692977026393,
+   "fuel": 0.014145735041386413,
+   "other objects": 0.20595089290660198,
+   "2nd object": 0.22182522272958394
+  }
+ },
+ "episodes": 60,
+ "plots": [
+  "comparison.png",
+  "cost.png",
+  "learning_curves.png",
+  "fuel_vs_urgency.png",
+  "shap_importance.png",
+  "fleet_experiments.png"
+ ]
+}

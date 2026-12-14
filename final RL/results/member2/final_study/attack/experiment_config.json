@@ -1,0 +1,79 @@
+{
+  "scenario": "attack",
+  "env": {
+    "dt": 1.0,
+    "max_steps": 600,
+    "altitude_km": 500,
+    "inclination_deg": 51.6,
+    "sat_radius_m": 5.0,
+    "dry_mass_kg": 100,
+    "fuel_kg": 10,
+    "isp_s": 220,
+    "max_dv_per_step": 1.0,
+    "sensor_range_m": 800000,
+    "threat_slots": 8,
+    "safety_ellipsoid_m": [
+      200,
+      1000,
+      200
+    ],
+    "threats": {
+      "rate_per_step": 0.08,
+      "warning_time_s": 10,
+      "attack_fraction": 0.6,
+      "attack_miss_m": 3,
+      "miss_sigma_m": 200,
+      "meteoroid_fraction": 0.8,
+      "debris_speed_kms": [
+        7,
+        15
+      ],
+      "meteoroid_speed_kms": [
+        11,
+        72
+      ],
+      "shower_prob": 0.4,
+      "shower_rate_mult": 6,
+      "shower_cone_deg": 5
+    }
+  },
+  "sensor": {
+    "range_m": 800000.0,
+    "fov_deg": 360.0,
+    "boresight": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "reference_range_m": 200000.0,
+    "reference_radius_m": 0.01,
+    "reference_probability": 0.9,
+    "position_noise_m": 5.0,
+    "velocity_noise_mps": 0.1,
+    "pulse_energy_j": 10.0
+  },
+  "test_seeds": [
+    100000,
+    100001,
+    100002,
+    100003,
+    100004,
+    100005,
+    100006,
+    100007,
+    100008,
+    100009,
+    100010,
+    100011,
+    100012,
+    100013,
+    100014,
+    100015,
+    100016,
+    100017,
+    100018,
+    100019
+  ],
+  "pulse_period": 4,
+  "model": "Member2 full covariance + Member3 reward/baseline"
+}

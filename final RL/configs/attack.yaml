@@ -1,0 +1,7 @@
+# Meteoroid attack: most objects are fast meteoroids and many are on a collision course.
+# Only overrides; everything else comes from default.yaml.
+threats:
+  rate_per_step: 0.08
+  meteoroid_fraction: 0.8
+  attack_fraction: 0.6
+  shower_prob: 0.4

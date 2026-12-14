@@ -1,0 +1,73 @@
+# Curriculum for ORBIT-RL (Member 4). Each stage is an override on top of the base config
+# (default.yaml); anything a stage does not list falls back to the base value.
+#
+# min_frac / max_frac are fractions of --total-timesteps, so one file works for any budget:
+#   - the agent moves to the next stage once it has spent at least min_frac in this stage AND its
+#     survival rate over the last `window` episodes is >= promote_survival,
+#   - or after max_frac regardless (so a stuck agent never blocks the schedule).
+# The last stage never ends. Use --schedule fixed to promote purely on max_frac.
+#
+# auto_pulse: true  = "full visibility": the wrapper fires a sensing pulse every step, so the agent
+#                     sees every threat and only has to learn to dodge.
+# sensor_noise      = multiplier handed to sensor.set_noise_scale(x) if the sensor has that method
+#                     (Member 2's sensor should; the stub RangeSensor is noiseless and ignores it).
+window: 50
+
+stages:
+  - name: warmup            # few, slow threats, perfect visibility
+    auto_pulse: true
+    sensor_noise: 0.0
+    env: {max_steps: 300}
+    threats:
+      rate_per_step: 0.01
+      warning_time_s: 15
+      attack_fraction: 0.5
+      meteoroid_fraction: 0.0
+      debris_speed_kms: [7, 8]
+      shower_prob: 0.0
+    min_frac: 0.04
+    max_frac: 0.15
+    promote_survival: 0.9
+
+  - name: easy              # same as configs/easy.yaml, still full visibility
+    auto_pulse: true
+    sensor_noise: 0.0
+    env: {max_steps: 300}
+    threats:
+      rate_per_step: 0.02
+      warning_time_s: 15
+      attack_fraction: 0.5
+      meteoroid_fraction: 0.0
+      debris_speed_kms: [7, 8]
+      shower_prob: 0.0
+    min_frac: 0.05
+    max_frac: 0.15
+    promote_survival: 0.9
+
+  - name: medium            # agent now controls the pulse, faster threats, some meteoroids
+    auto_pulse: false
+    sensor_noise: 0.5
+    env: {max_steps: 450}
+    threats:
+      rate_per_step: 0.03
+      warning_time_s: 12
+      attack_fraction: 0.35
+      meteoroid_fraction: 0.1
+      debris_speed_kms: [7, 12]
+      shower_prob: 0.05
+    min_frac: 0.08
+    max_frac: 0.25
+    promote_survival: 0.8
+
+  - name: target            # = default.yaml (the config the final evaluation uses)
+    auto_pulse: false
+    sensor_noise: 1.0
+    min_frac: 0.0
+    max_frac: null
+    promote_survival: 1.1   # last stage, never promoted
+
+  # Optional extra stage for stress-testing (same as configs/attack.yaml). Uncomment to use.
+  # - name: attack
+  #   auto_pulse: false
+  #   sensor_noise: 1.0
+  #   threats: {rate_per_step: 0.08, meteoroid_fraction: 0.8, attack_fraction: 0.6, shower_prob: 0.4}

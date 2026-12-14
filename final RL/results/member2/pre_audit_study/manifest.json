@@ -1,0 +1,68 @@
+{
+  "episodes_per_case": 20,
+  "cases": 18,
+  "total_test_episodes": 360,
+  "selected_pulse_period": 2,
+  "tuning_seeds": [
+    1000,
+    1001,
+    1002,
+    1003,
+    1004,
+    1005,
+    1006,
+    1007
+  ],
+  "test_seeds": [
+    100000,
+    100001,
+    100002,
+    100003,
+    100004,
+    100005,
+    100006,
+    100007,
+    100008,
+    100009,
+    100010,
+    100011,
+    100012,
+    100013,
+    100014,
+    100015,
+    100016,
+    100017,
+    100018,
+    100019
+  ],
+  "sensor": {
+    "range_m": 800000.0,
+    "fov_deg": 360.0,
+    "boresight": [
+      1.0,
+      0.0,
+      0.0
+    ],
+    "reference_range_m": 200000.0,
+    "reference_radius_m": 0.01,
+    "reference_probability": 0.9,
+    "position_noise_m": 5.0,
+    "velocity_noise_mps": 0.1,
+    "pulse_energy_j": 10.0
+  },
+  "variants": [
+    "coast_sensing",
+    "shield",
+    "rule_industry",
+    "rule_conservative",
+    "rule_industry_shield",
+    "shield_perfect_detection"
+  ],
+  "limitations": [
+    "Motion-dependent threat targeting",
+    "Synthetic radar calibration",
+    "Perfect-ID association",
+    "Linear encounter model",
+    "Perfect detection is an oracle ablation, not a hardware claim"
+  ]
+}

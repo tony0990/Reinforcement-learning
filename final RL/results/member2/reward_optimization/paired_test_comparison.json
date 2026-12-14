@@ -1,0 +1,38 @@
+{
+  "default": {
+    "baseline": {
+      "mean_difference": 9.663629985478774,
+      "paired_bootstrap_ci95": [
+        -13.42967992699257,
+        35.62045543779427
+      ],
+      "n_positive": 5
+    },
+    "constant_160J": {
+      "mean_difference": 13.084334519571257,
+      "paired_bootstrap_ci95": [
+        -8.60616127863127,
+        32.60496335100731
+      ],
+      "n_positive": 15
+    }
+  },
+  "attack": {
+    "baseline": {
+      "mean_difference": -34.61845515328268,
+      "paired_bootstrap_ci95": [
+        -62.37144349591169,
+        -11.819698981574177
+      ],
+      "n_positive": 5
+    },
+    "constant_160J": {
+      "mean_difference": 19.395351577418047,
+      "paired_bootstrap_ci95": [
+        -6.483920791257871,
+        51.15311440955659
+      ],
+      "n_positive": 10
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{"algo": "marl", "name": "MAPPO (multi-agent)", "steps_done": 1511424, "budget": 1500000, "seconds": 2127.3371403217316, "n_envs": 12, "kind": "continuous", "beta": 0.3, "sats_per_world": 4}

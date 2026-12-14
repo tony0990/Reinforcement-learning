@@ -1,0 +1,27 @@
+dt: 1.0                 # s per step
+max_steps: 600
+altitude_km: 500
+inclination_deg: 51.6
+
+sat_radius_m: 5.0
+dry_mass_kg: 100
+fuel_kg: 10
+isp_s: 220
+max_dv_per_step: 1.0    # m/s, action of magnitude 1 on an axis
+
+sensor_range_m: 800000    # must cover the farthest spawn: 72 km/s x warning_time_s
+threat_slots: 8
+safety_ellipsoid_m: [200, 1000, 200]   # radial, along-track, cross-track semi-axes
+
+threats:
+  rate_per_step: 0.05
+  warning_time_s: 10      # every threat spawns this long before it reaches the satellite
+  attack_fraction: 0.25   # share on a direct collision course
+  attack_miss_m: 3        # their miss distance is below this (hard-body radius is ~5 m)
+  miss_sigma_m: 200       # everyone else passes at |N(0, sigma)|: near-misses to ignore
+  meteoroid_fraction: 0.2
+  debris_speed_kms: [7, 15]
+  meteoroid_speed_kms: [11, 72]
+  shower_prob: 0.1
+  shower_rate_mult: 6
+  shower_cone_deg: 5

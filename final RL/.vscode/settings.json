@@ -1,0 +1,16 @@
+{
+    "python.defaultInterpreterPath": "${workspaceFolder}\\.venv\\Scripts\\python.exe",
+    "python.terminal.activateEnvironment": true,
+    "python.testing.pytestEnabled": true,
+    "python.testing.pytestArgs": ["tests", "orbit_rl_member3_repo_branch/tests/member3"],
+    "code-runner.executorMap": {
+        "python": "\"$workspaceRoot\\.venv\\Scripts\\python.exe\" -u $fullFileName"
+    },
+    "code-runner.executorMapByGlob": {
+        "member2.py": "\"$workspaceRoot\\.venv\\Scripts\\python.exe\" -u $fullFileName --render --steps 300"
+    },
+    "code-runner.cwd": "",
+    "code-runner.fileDirectoryAsCwd": false,
+    "code-runner.ignoreSelection": true,
+    "code-runner.runInTerminal": false
+}

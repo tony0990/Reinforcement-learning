@@ -1,0 +1,1 @@
+{"algo": "dqn", "name": "DQN", "steps_done": 3000000, "budget": 3000000, "seconds": 4983.966978549957, "n_envs": 4, "kind": "discrete", "early_stopped": false, "resumed": 1}

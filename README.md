@@ -1,5 +1,8 @@
 # ORBIT-RL
 
+> **The final, complete project is in [`final RL/`](final%20RL/)**: the multi-agent fleet, all eight trained agents, XAI, evaluation, the app and the presentation. Start with [`final RL/PROJECT_WORKFLOW.md`](final%20RL/PROJECT_WORKFLOW.md) and [`final RL/RUN_GUIDE.md`](final%20RL/RUN_GUIDE.md).
+
+
 Satellite collision avoidance as a Gymnasium environment. This is Member 1's platform:
 simulation core, threats, rendering and the interface contract everyone else plugs into.
 

@@ -1,0 +1,98 @@
+{
+  "env": "OrbitEnv (Member 1, repo main @ 4a0810c)",
+  "env_config": {
+    "dt": 1.0,
+    "max_steps": 600,
+    "altitude_km": 500,
+    "inclination_deg": 51.6,
+    "sat_radius_m": 5.0,
+    "dry_mass_kg": 100,
+    "fuel_kg": 10,
+    "isp_s": 220,
+    "max_dv_per_step": 1.0,
+    "sensor_range_m": 800000,
+    "threat_slots": 8,
+    "safety_ellipsoid_m": [
+      200,
+      1000,
+      200
+    ],
+    "threats": {
+      "rate_per_step": 0.05,
+      "warning_time_s": 10,
+      "attack_fraction": 0.25,
+      "attack_miss_m": 3,
+      "miss_sigma_m": 200,
+      "meteoroid_fraction": 0.2,
+      "debris_speed_kms": [
+        7,
+        15
+      ],
+      "meteoroid_speed_kms": [
+        11,
+        72
+      ],
+      "shower_prob": 0.1,
+      "shower_rate_mult": 6,
+      "shower_cone_deg": 5
+    }
+  },
+  "reward": {
+    "w_survival": 0.05,
+    "w_terminal_survival": 10.0,
+    "w_collision": 100.0,
+    "w_early_termination": 0.0,
+    "w_fuel": 0.3,
+    "dv_ref": 1.0,
+    "w_maneuver": 0.02,
+    "dv_eps": 0.0001,
+    "w_close": 1.0,
+    "d_hard": 5.0,
+    "d_safe": 200.0,
+    "close_exponent": 2.0,
+    "w_station": 0.02,
+    "station_sigma": 1000.0,
+    "station_gate": true,
+    "w_pulse": 0.005,
+    "default_pulse_energy": 1.0,
+    "reward_clip": 1000.0,
+    "pos_key": "sat",
+    "min_miss_key": "min_miss",
+    "dv_key": "dv",
+    "collision_key": "collision",
+    "pulses_key": "pulses",
+    "pulse_energy_key": "pulse_energy",
+    "time_key": "t",
+    "pulse_source": "action",
+    "horizon_t": 600.0,
+    "terminated_key": "terminated",
+    "truncated_key": "truncated"
+  },
+  "unnecessary_criterion": {
+    "dv_eps": 0.001,
+    "risk_miss": 20.0,
+    "key": "truth_min_miss_coast"
+  },
+  "test_seeds": [
+    100000,
+    100199
+  ],
+  "n_episodes": 200,
+  "agents": [
+    "random",
+    "never_manoeuvre",
+    "rule_based_industry",
+    "rule_based_conservative",
+    "ppo",
+    "recurrent_ppo",
+    "sac",
+    "dqn",
+    "es_policy_standin"
+  ],
+  "checkpoints": {
+    "ppo": "",
+    "recurrent_ppo": "",
+    "sac": "",
+    "dqn": ""
+  }
+}

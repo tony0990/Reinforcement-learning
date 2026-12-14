@@ -1,0 +1,1 @@
+{"algo": "rppo", "name": "Recurrent PPO (LSTM)", "steps_done": 2000896, "budget": 2000000, "seconds": 9834.409061670303, "n_envs": 8, "kind": "continuous", "early_stopped": false, "resumed": 1}
